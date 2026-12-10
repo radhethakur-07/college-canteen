@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order History — CampusBite College Canteen</title>
+  <meta name="description" content="View your past and active CampusBite canteen orders, tokens, payment transactions, and digital receipts.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tracking.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="portal-brand-link" class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Order History</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a id="nav-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+        <a class="nav-link" href="order-tracking.html">Track Order</a>
+        <a class="nav-link" href="order-history.html" aria-current="page">Order History</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+          <span>Cart</span>
+          <span id="header-cart-count" class="cart-count-badge">0</span>
+        </a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+        <button
+          id="mobile-menu-toggle"
+          class="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <a id="mobile-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+    <a class="nav-link" href="cart.html">Cart</a>
+    <a class="nav-link" href="order-tracking.html">Track Order</a>
+    <a class="nav-link" href="order-history.html" aria-current="page">Order History</a>
+    <button id="mobile-logout-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;color:var(--danger);">Logout</button>
+  </nav>
+
+  <main id="main-content" class="history-page">
+    <div class="container">
+      <div style="margin-bottom: var(--space-5);">
+        <h1>Your Order History</h1>
+        <p style="color: var(--text-secondary);">Showing orders placed exclusively under your verified account.</p>
+      </div>
+
+      <div class="history-filters">
+        <div class="filter-tabs" role="group" aria-label="Filter orders by status">
+          <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All Orders</button>
+          <button type="button" class="filter-tab" data-filter="pending" aria-pressed="false">Pending</button>
+          <button type="button" class="filter-tab" data-filter="completed" aria-pressed="false">Completed</button>
+          <button type="button" class="filter-tab" data-filter="cancelled" aria-pressed="false">Cancelled</button>
+        </div>
+
+        <div class="search-input-wrap" style="min-width: 260px;">
+          <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
+          <label class="sr-only" for="history-search-input">Search orders by token or item</label>
+          <input id="history-search-input" class="input" type="search" placeholder="Search token C102, dish…">
+        </div>
+      </div>
+
+      <div id="history-list" class="history-list" aria-live="polite"></div>
+
+      <div id="history-empty-state" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="receipt" aria-hidden="true"></i>
+        </div>
+        <h2>No orders found</h2>
+        <p style="color: var(--text-secondary);">Once you place an order, its token, transaction details, and PDF receipt will appear here.</p>
+        <a id="history-browse-link" class="btn btn-primary" href="student-dashboard.html">Order Food Now</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-history-order">
+    <article class="surface-card history-order-card">
+      <div class="history-order-top">
+        <div class="history-order-meta">
+          <span class="token-pill" data-slot="token">C102</span>
+          <div>
+            <div style="font-weight: 600;" data-slot="date">10 Dec 2026</div>
+            <div class="mono" style="font-size: 0.78rem; color: var(--text-muted);" data-slot="order-id">Order ID</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+          <span class="badge" data-slot="payment-status">Paid</span>
+          <span class="badge" data-slot="order-status">Delivered</span>
+        </div>
+      </div>
+
+      <div class="history-order-body">
+        <div>
+          <div style="font-weight: 600; margin-bottom: 4px;" data-slot="items-summary">Masala Dosa x1</div>
+          <div style="font-size: 0.85rem; color: var(--text-secondary);">
+            Payment: <span data-slot="payment-method">Razorpay</span> &bull; Txn: <span class="mono" data-slot="txn-id">—</span>
+          </div>
+        </div>
+
+        <div>
+          <span style="display: block; font-size: 0.78rem; color: var(--text-muted);">Total Amount</span>
+          <strong class="tabular" style="font-size: 1.15rem; color: var(--brand-pine);" data-slot="total">₹0.00</strong>
+        </div>
+
+        <div class="history-order-actions">
+          <a class="btn btn-secondary btn-sm" data-slot="track-link" href="order-tracking.html">
+            <i data-lucide="radar" aria-hidden="true"></i>
+            <span>Track</span>
+          </a>
+          <a class="btn btn-primary btn-sm" data-slot="receipt-link" href="receipt.html">
+            <i data-lucide="file-text" aria-hidden="true"></i>
+            <span>Receipt</span>
+          </a>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/order-history.js"></script>
+</body>
+</html>

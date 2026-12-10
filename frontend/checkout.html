@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — CampusBite College Canteen</title>
+  <meta name="description" content="Complete your college canteen pre-order via Cash at Counter, Cash on Delivery, or Razorpay online payment.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/checkout.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="portal-brand-link" class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Secure Checkout</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a id="nav-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+        <a class="nav-link" href="cart.html">Cart</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="cart.html">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back to Cart</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="checkout-page">
+    <div class="container">
+      <div style="margin-bottom: var(--space-6);">
+        <h1>Checkout &amp; Payment</h1>
+        <p style="color: var(--text-secondary);">Confirm your fulfillment details and choose Cash or Razorpay online payment.</p>
+      </div>
+
+      <div id="checkout-error-banner" class="alert-banner alert-danger" style="margin-bottom: var(--space-5);" role="alert" hidden>
+        <i data-lucide="alert-circle" aria-hidden="true"></i>
+        <span id="checkout-error-text"></span>
+      </div>
+
+      <div id="checkout-layout" class="checkout-layout" hidden>
+        <form id="checkout-form" class="surface-card checkout-panel" novalidate>
+          <!-- Student Fulfillment Card -->
+          <div id="student-pickup-box" class="checkout-section-box" hidden>
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+              <i data-lucide="ticket" aria-hidden="true" style="color: var(--brand-pine);"></i>
+              <strong>Counter Token Pickup (Student Order)</strong>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary);">
+              Your unique counter token (e.g., <strong class="mono">C102</strong>) will be issued immediately upon confirmation. Collect your meal from the Central Canteen Counter when ready.
+            </p>
+          </div>
+
+          <!-- Teacher Delivery Card -->
+          <div id="teacher-delivery-box" class="checkout-section-box" hidden>
+            <div style="display: flex; align-items: center; gap: var(--space-3);">
+              <i data-lucide="truck" aria-hidden="true" style="color: var(--accent);"></i>
+              <strong>Campus Desk Delivery (Teacher Order — 20-Min Window)</strong>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+              Canteen staff will deliver your order directly to the location below.
+            </p>
+
+            <div class="field">
+              <label class="field-label" for="checkout-delivery-location">
+                Delivery Location (Building / Room / Staffroom) <span class="field-required">*</span>
+              </label>
+              <input
+                id="checkout-delivery-location"
+                name="delivery_location"
+                class="input"
+                type="text"
+                placeholder="Block B, Room 204 or CS Staffroom…"
+                required
+              >
+              <span class="field-error" id="delivery-location-error"></span>
+            </div>
+
+            <div class="location-presets" aria-label="Quick campus locations">
+              <button type="button" class="preset-chip" data-location="Main Faculty Staffroom">Main Faculty Staffroom</button>
+              <button type="button" class="preset-chip" data-location="CS Department Lounge">CS Department Lounge</button>
+              <button type="button" class="preset-chip" data-location="Block A, Cabin 105">Block A, Cabin 105</button>
+              <button type="button" class="preset-chip" data-location="Principal Office Wing">Principal Office Wing</button>
+            </div>
+
+            <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; cursor: pointer;">
+              <input id="save-default-location-checkbox" type="checkbox" checked style="width: 16px; height: 16px; accent-color: var(--accent);">
+              <span>Save as my default delivery location</span>
+            </label>
+          </div>
+
+          <!-- Special Kitchen Note -->
+          <div class="field">
+            <label class="field-label" for="special-instructions">Special Kitchen Instructions (Optional)</label>
+            <textarea
+              id="special-instructions"
+              name="special_instructions"
+              class="textarea"
+              maxlength="250"
+              placeholder="Any dietary notes such as less spicy, extra chutney, or cutlery…"
+            ></textarea>
+          </div>
+
+          <!-- Payment Method Selection -->
+          <div class="field">
+            <span class="field-label">Select Payment Method <span class="field-required">*</span></span>
+            <div class="payment-methods-grid">
+              <label class="payment-option-card">
+                <input type="radio" name="payment_method" value="RAZORPAY" checked>
+                <div class="payment-option-body">
+                  <span class="payment-option-title">Razorpay Online Payment (Instant Confirmation)</span>
+                  <span class="payment-option-desc">
+                    Pay securely via UPI, UPI QR, UPI ID / Collect, Debit/Credit Cards, or Net Banking.
+                  </span>
+                  <div class="payment-tags-row">
+                    <span class="badge badge-neutral">UPI / QR</span>
+                    <span class="badge badge-neutral">Cards</span>
+                    <span class="badge badge-neutral">Net Banking</span>
+                  </div>
+                </div>
+              </label>
+
+              <label class="payment-option-card">
+                <input type="radio" name="payment_method" value="COD">
+                <div class="payment-option-body">
+                  <span id="cod-option-title" class="payment-option-title">Cash at Counter / Cash on Delivery</span>
+                  <span id="cod-option-desc" class="payment-option-desc">
+                    Place your order now. Payment remains PENDING until collected in cash.
+                  </span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <button id="place-order-btn" class="btn btn-primary btn-lg btn-full" type="submit">
+            <i data-lucide="lock" aria-hidden="true"></i>
+            <span id="place-order-btn-label">Pay &amp; Place Order</span>
+          </button>
+        </form>
+
+        <aside class="surface-card checkout-panel" aria-label="Order Summary">
+          <h2>Order Summary</h2>
+          <div id="checkout-items-list" class="checkout-items-mini"></div>
+
+          <div class="summary-rows" style="border-top: 1px solid var(--border-hairline); border-bottom: 1px solid var(--border-hairline); padding: var(--space-4) 0; display: flex; flex-direction: column; gap: var(--space-3);">
+            <div style="display: flex; justify-content: space-between; font-size: 0.94rem; color: var(--text-secondary);">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal" class="tabular" style="font-weight: 600;">₹0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.94rem; color: var(--text-secondary);">
+              <span>Charges / Platform Fee</span>
+              <span class="tabular" style="font-weight: 600;">₹0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.18rem; font-weight: 700; color: var(--brand-pine);">
+              <span>Final Payable</span>
+              <span id="checkout-total" class="tabular">₹0.00</span>
+            </div>
+          </div>
+
+          <div style="font-size: 0.82rem; color: var(--text-muted); display: flex; gap: 8px; align-items: flex-start;">
+            <i data-lucide="shield-check" aria-hidden="true" style="flex-shrink: 0; color: var(--success);"></i>
+            <span>Final totals and counter tokens are verified server-side. Payment signatures are verified via Razorpay API &amp; webhooks.</span>
+          </div>
+        </aside>
+      </div>
+
+      <div id="checkout-empty-state" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+        </div>
+        <h3>Nothing in your cart to check out</h3>
+        <p style="color: var(--text-secondary);">Add food items to your cart first before proceeding to checkout.</p>
+        <a id="checkout-menu-link" class="btn btn-primary" href="student-dashboard.html">Browse Menu</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-checkout-item">
+    <div class="checkout-mini-row">
+      <div style="min-width: 0;">
+        <strong data-slot="name">Dish Name</strong>
+        <span style="color: var(--text-muted); font-size: 0.85rem;"> &times; <span data-slot="qty" class="tabular">1</span></span>
+      </div>
+      <span class="tabular" style="font-weight: 600;" data-slot="subtotal">₹0.00</span>
+    </div>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>

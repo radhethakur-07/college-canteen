@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" role="img" aria-label="CampusBite Logo">
+  <rect width="40" height="40" rx="10" fill="#112A24"/>
+  <path d="M11 24.5C11 18.701 15.701 14 21.5 14C25.92 14 29.703 16.731 31.254 20.6" stroke="#FAF8F4" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="21.5" cy="11.5" r="2" fill="#E05A22"/>
+  <path d="M9.5 26.5H30.5" stroke="#FAF8F4" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M14 30H26" stroke="#E05A22" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

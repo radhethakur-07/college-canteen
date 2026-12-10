@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard — CampusBite College Canteen</title>
+  <meta name="description" content="Browse fresh canteen food items, build your pre-order cart, and collect with your counter token.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Student Portal</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Student Navigation">
+        <a class="nav-link" href="student-dashboard.html" aria-current="page">Menu</a>
+        <a class="nav-link" href="order-tracking.html">Track Order</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+        <button id="open-profile-btn" class="nav-link" type="button" style="border:none;background:transparent;cursor:pointer;">Profile</button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+          <span>Cart</span>
+          <span id="header-cart-count" class="cart-count-badge">0</span>
+        </a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+        <button
+          id="mobile-menu-toggle"
+          class="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <a class="nav-link" href="student-dashboard.html" aria-current="page">Menu</a>
+    <a class="nav-link" href="cart.html">Cart</a>
+    <a class="nav-link" href="order-tracking.html">Track Order</a>
+    <a class="nav-link" href="order-history.html">Order History</a>
+    <button id="mobile-profile-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;">Profile</button>
+    <button id="mobile-logout-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;color:var(--danger);">Logout</button>
+  </nav>
+
+  <main id="main-content" class="dashboard-page">
+    <div class="container">
+      <div id="config-warning-banner" class="alert-banner alert-warning" style="margin-bottom: var(--space-5);" role="status" hidden>
+        <i data-lucide="alert-triangle" aria-hidden="true"></i>
+        <span>Configure Supabase in <code>js/config.js</code> to load live dishes.</span>
+      </div>
+
+      <section class="welcome-banner" aria-label="Student summary">
+        <div>
+          <h1 id="welcome-title">Welcome</h1>
+          <div class="welcome-meta">
+            <span class="welcome-pill">
+              <i data-lucide="ticket" aria-hidden="true"></i>
+              <span>Counter Token Pickup</span>
+            </span>
+            <span id="student-meta-text">Loading profile…</span>
+          </div>
+        </div>
+        <div class="welcome-actions">
+          <a class="btn btn-secondary btn-sm" href="order-tracking.html">
+            <i data-lucide="radar" aria-hidden="true"></i>
+            <span>Active Orders</span>
+          </a>
+          <a class="btn btn-primary btn-sm" href="cart.html">
+            <i data-lucide="shopping-bag" aria-hidden="true"></i>
+            <span>Go to Cart</span>
+          </a>
+        </div>
+      </section>
+
+      <section aria-label="Menu Search and Filters">
+        <div class="menu-toolbar">
+          <div class="search-input-wrap">
+            <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
+            <label class="sr-only" for="menu-search-input">Search food items</label>
+            <input
+              id="menu-search-input"
+              class="input"
+              type="search"
+              autocomplete="off"
+              placeholder="Search dosa, poha, snacks, beverages…"
+            >
+          </div>
+
+          <div>
+            <label class="sr-only" for="menu-sort-select">Sort menu items</label>
+            <select id="menu-sort-select" class="select">
+              <option value="featured">Sort: Featured First</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="prep-asc">Fastest Prep Time</option>
+            </select>
+          </div>
+
+          <label class="availability-toggle">
+            <input id="available-only-checkbox" type="checkbox">
+            <span>Available Only</span>
+          </label>
+        </div>
+
+        <div id="category-pills" class="category-pills-row" role="group" aria-label="Food Categories"></div>
+      </section>
+
+      <section id="featured-section" class="menu-section" aria-labelledby="featured-heading">
+        <div class="menu-section-head">
+          <h2 id="featured-heading">Featured Today</h2>
+          <span class="badge badge-accent" id="featured-count-badge">0 items</span>
+        </div>
+        <div id="featured-food-grid" class="food-grid"></div>
+      </section>
+
+      <section class="menu-section" aria-labelledby="all-menu-heading">
+        <div class="menu-section-head">
+          <h2 id="all-menu-heading">Canteen Menu</h2>
+          <span class="badge badge-neutral" id="all-menu-count-badge">0 items</span>
+        </div>
+        <div id="all-food-grid" class="food-grid" aria-live="polite"></div>
+
+        <div id="menu-empty-state" class="empty-state" hidden>
+          <div class="empty-icon-wrap">
+            <i data-lucide="search-x" aria-hidden="true"></i>
+          </div>
+          <h3>No matching food items found</h3>
+          <p style="color: var(--text-secondary);">Try clearing your search filter or switching to All Categories.</p>
+          <button id="reset-menu-filters-btn" class="btn btn-secondary" type="button">Reset Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Student Profile Dialog -->
+  <dialog id="profile-dialog" class="app-dialog" aria-labelledby="profile-dialog-title">
+    <form id="profile-edit-form" method="dialog">
+      <div class="dialog-header">
+        <h3 id="profile-dialog-title">Student Profile</h3>
+        <button id="close-profile-dialog" class="btn btn-ghost btn-icon" type="button" aria-label="Close profile modal">
+          <i data-lucide="x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="profile-drawer-grid">
+          <div class="field">
+            <label class="field-label" for="edit-full-name">Full Name</label>
+            <input id="edit-full-name" name="full_name" class="input" type="text" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-phone">Phone Number</label>
+            <input id="edit-phone" name="phone" class="input" type="tel" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-roll-number">Roll Number (Locked)</label>
+            <input id="edit-roll-number" class="input" type="text" readonly disabled>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-email">Verified Email (Locked)</label>
+            <input id="edit-email" class="input" type="email" readonly disabled>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-course">Course</label>
+            <input id="edit-course" name="course" class="input" type="text" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-division">Division</label>
+            <input id="edit-division" name="division" class="input" type="text" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-semester">Semester</label>
+            <input id="edit-semester" name="semester" class="input" type="text" required>
+            <span class="field-error"></span>
+          </div>
+          <div class="field">
+            <label class="field-label" for="edit-role">Account Role</label>
+            <input id="edit-role" class="input" type="text" readonly disabled>
+          </div>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button id="cancel-profile-btn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="save-profile-btn" class="btn btn-primary" type="submit">Save Changes</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-category-pill">
+    <button type="button" class="category-pill" aria-pressed="false" data-slug="all">All</button>
+  </template>
+
+  <template id="tpl-food-card">
+    <article class="surface-card food-card">
+      <a class="food-card-media" data-slot="details-link" href="food-details.html">
+        <img class="food-card-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300" loading="lazy">
+        <div class="food-card-badges">
+          <span class="badge badge-neutral" data-slot="category">Category</span>
+          <span class="badge" data-slot="availability">Available</span>
+        </div>
+      </a>
+      <div class="food-card-body">
+        <div class="food-card-title-row">
+          <a class="food-card-title" data-slot="title-link" href="food-details.html">
+            <span data-slot="name">Dish Name</span>
+          </a>
+          <span class="food-card-price" data-slot="price">₹0.00</span>
+        </div>
+        <p class="food-card-desc" data-slot="description">Description</p>
+        <div class="food-card-meta">
+          <span data-slot="prep-time">~10 mins</span>
+          <span data-slot="diet-tag">Pure Veg</span>
+        </div>
+        <div class="food-card-actions">
+          <div class="qty-stepper" aria-label="Quantity selector">
+            <button type="button" class="qty-btn" data-action="dec" aria-label="Decrease quantity">&minus;</button>
+            <span class="qty-value" data-slot="qty">1</span>
+            <button type="button" class="qty-btn" data-action="inc" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-primary add-cart-btn" data-action="add-to-cart">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span data-slot="btn-label">Add to Cart</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-skeleton-card">
+    <div class="surface-card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+      <div class="skeleton" style="width: 100%; aspect-ratio: 4/3;"></div>
+      <div class="skeleton" style="width: 70%; height: 20px;"></div>
+      <div class="skeleton" style="width: 95%; height: 14px;"></div>
+      <div class="skeleton" style="width: 100%; height: 42px;"></div>
+    </div>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/student.js"></script>
+</body>
+</html>

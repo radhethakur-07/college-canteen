@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Order Tracking — CampusBite College Canteen</title>
+  <meta name="description" content="Track your college canteen order status in real time with counter token and faculty delivery countdown.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/tracking.css">
+  <link rel="stylesheet" href="css/receipt.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="portal-brand-link" class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Live Order Tracking</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a id="nav-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+        <a class="nav-link" href="order-tracking.html" aria-current="page">Track Order</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+          <span>Cart</span>
+          <span id="header-cart-count" class="cart-count-badge">0</span>
+        </a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="tracking-page">
+    <div class="container">
+      <div class="page-title-row" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5);">
+        <div>
+          <h1>Order Tracking</h1>
+          <p style="color: var(--text-secondary);">Live preparation and fulfillment status updated automatically.</p>
+        </div>
+        <div class="realtime-pill">
+          <span class="realtime-dot" aria-hidden="true"></span>
+          <span id="realtime-status-label">Live Updates Connected</span>
+        </div>
+      </div>
+
+      <!-- Active Order Selector Pills -->
+      <div id="active-orders-switcher" style="display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-5);" hidden></div>
+
+      <div id="tracking-loading" class="surface-card" style="padding: var(--space-8);">
+        <div class="skeleton" style="height: 110px; margin-bottom: var(--space-4);"></div>
+        <div class="skeleton" style="height: 260px;"></div>
+      </div>
+
+      <div id="tracking-layout" class="tracking-grid" hidden>
+        <section class="surface-card tracking-card" aria-label="Order Status Timeline">
+          <div id="tracking-hero-banner" class="tracking-hero-banner">
+            <div>
+              <span style="font-size: 0.8rem; opacity: 0.84; display: block;">Order Token</span>
+              <div id="tracking-token" class="tracking-token-lg">—</div>
+              <span id="tracking-role-subline" style="font-size: 0.9rem; opacity: 0.88;">Counter Pickup</span>
+            </div>
+
+            <div id="tracking-timer-box" style="text-align: right;" hidden>
+              <span style="font-size: 0.78rem; opacity: 0.84; display: block;">Delivery Countdown</span>
+              <div id="tracking-countdown" class="mono" style="font-size: 2rem; font-weight: 700;">20:00</div>
+              <span id="tracking-countdown-note" style="font-size: 0.8rem; opacity: 0.88;">We&rsquo;re reaching you in 20 minutes</span>
+            </div>
+
+            <div id="tracking-pickup-badge" style="text-align: right;" hidden>
+              <span id="tracking-status-badge" class="badge badge-accent" style="font-size: 0.9rem; padding: 8px 14px;">Order Placed</span>
+            </div>
+          </div>
+
+          <div id="tracking-ready-callout" class="alert-banner alert-success" hidden>
+            <i data-lucide="bell-ring" aria-hidden="true"></i>
+            <strong id="tracking-ready-text">Your order is ready! Please collect it from the counter using your token.</strong>
+          </div>
+
+          <div id="tracking-cancelled-callout" class="alert-banner alert-danger" hidden>
+            <i data-lucide="x-circle" aria-hidden="true"></i>
+            <span>This order has been cancelled. Contact the canteen desk if you need assistance.</span>
+          </div>
+
+          <ol id="status-timeline" class="status-timeline" aria-label="Order Progress"></ol>
+        </section>
+
+        <aside class="surface-card tracking-card" aria-label="Order Summary">
+          <div>
+            <h2>Order Details</h2>
+            <p id="tracking-order-id" class="mono" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;"></p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: var(--space-3); font-size: 0.92rem;">
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--text-muted);">Placed At</span>
+              <strong id="tracking-placed-at">—</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--text-muted);">Payment</span>
+              <span id="tracking-payment-badge" class="badge badge-warning">Pending</span>
+            </div>
+            <div id="tracking-delivery-loc-row" style="display: flex; justify-content: space-between; gap: 12px;" hidden>
+              <span style="color: var(--text-muted);">Delivery To</span>
+              <strong id="tracking-delivery-loc" style="text-align: right;">—</strong>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-hairline); padding-top: var(--space-4);">
+            <h3 style="margin-bottom: var(--space-3);">Items Ordered</h3>
+            <div id="tracking-items-list" style="display: flex; flex-direction: column; gap: 8px;"></div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-hairline); padding-top: var(--space-4); display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700;">
+            <span>Total</span>
+            <span id="tracking-total" class="tabular">₹0.00</span>
+          </div>
+
+          <a id="tracking-receipt-btn" class="btn btn-primary btn-full" href="receipt.html">
+            <i data-lucide="receipt" aria-hidden="true"></i>
+            <span>Open Full Receipt &amp; PDF</span>
+          </a>
+        </aside>
+      </div>
+
+      <div id="tracking-empty-state" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="clock" aria-hidden="true"></i>
+        </div>
+        <h3>No active order to track</h3>
+        <p style="color: var(--text-secondary);">Place an order from the menu or select a past order from your Order History.</p>
+        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+          <a id="tracking-browse-btn" class="btn btn-primary" href="student-dashboard.html">Browse Menu</a>
+          <a class="btn btn-secondary" href="order-history.html">View Order History</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-active-order-pill">
+    <button type="button" class="category-pill" aria-pressed="false">
+      <span class="mono" data-slot="token">C101</span> &bull; <span data-slot="status">Placed</span>
+    </button>
+  </template>
+
+  <template id="tpl-timeline-step">
+    <li class="timeline-step">
+      <div class="timeline-marker">
+        <i data-lucide="check" aria-hidden="true"></i>
+      </div>
+      <div class="timeline-content">
+        <div class="timeline-title" data-slot="title">Step</div>
+        <div class="timeline-desc" data-slot="desc">Description</div>
+        <div class="timeline-time" data-slot="time"></div>
+      </div>
+    </li>
+  </template>
+
+  <template id="tpl-tracking-item">
+    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+      <span><strong data-slot="name">Item</strong> &times; <span data-slot="qty" class="tabular">1</span></span>
+      <span class="tabular" data-slot="subtotal">₹0.00</span>
+    </div>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/order-tracking.js"></script>
+</body>
+</html>

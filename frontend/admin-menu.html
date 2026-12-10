@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Catalog Management — CampusBite Admin</title>
+  <meta name="description" content="Add, edit, upload images, adjust pricing, and control live food availability for CampusBite.">
+  <meta name="theme-color" content="#0F2033">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="admin-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Canteen Admin Console</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-link" href="admin-dashboard.html">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Order Management</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html" aria-current="page">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Food Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>User Management</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="admin-content">
+      <div class="admin-page-head">
+        <div>
+          <h1>Food Catalog Management</h1>
+          <p style="color: var(--text-secondary);">Changes reflect immediately on Student and Teacher ordering dashboards.</p>
+        </div>
+        <button id="new-item-reset-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="plus" aria-hidden="true"></i>
+          <span>Add New Item</span>
+        </button>
+      </div>
+
+      <div class="admin-split-grid">
+        <!-- Add / Edit Food Item Form -->
+        <section class="surface-card admin-form-panel" aria-labelledby="food-form-heading">
+          <h2 id="food-form-heading">Add Food Item</h2>
+
+          <form id="food-item-form" style="display: flex; flex-direction: column; gap: var(--space-4);" novalidate>
+            <input id="food-id" type="hidden">
+
+            <div class="field">
+              <label class="field-label" for="food-name">Food Name <span class="field-required">*</span></label>
+              <input id="food-name" class="input" type="text" placeholder="Crispy Masala Dosa…" required>
+              <span class="field-error"></span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="food-category">Category <span class="field-required">*</span></label>
+              <select id="food-category" class="select" required>
+                <option value="">Select category…</option>
+              </select>
+              <span class="field-error"></span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3);">
+              <div class="field">
+                <label class="field-label" for="food-price">Price (INR) <span class="field-required">*</span></label>
+                <input id="food-price" class="input" type="number" step="0.01" min="1" placeholder="65.00…" required>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="food-prep-time">Prep Time (mins)</label>
+                <input id="food-prep-time" class="input" type="number" min="1" max="120" value="10" required>
+                <span class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="food-description">Description</label>
+              <textarea id="food-description" class="textarea" rows="3" placeholder="Short appetizing description…"></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="food-image-file">Upload Food Image (Supabase Storage)</label>
+              <input id="food-image-file" class="input" type="file" accept="image/png,image/jpeg,image/webp">
+              <span class="field-hint">PNG, JPG, or WEBP up to 5 MB. Or provide an image path/URL below.</span>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="food-image-url">Image Path or URL <span class="field-required">*</span></label>
+              <input id="food-image-url" class="input" type="text" placeholder="assets/images/food-masala-dosa.jpg…" required>
+              <span class="field-error"></span>
+            </div>
+
+            <div class="image-preview-box">
+              <img id="food-image-preview" src="assets/images/food-placeholder.svg" alt="Dish preview">
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-4);">
+              <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input id="food-is-available" type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--accent);">
+                <span>Available Now</span>
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input id="food-is-featured" type="checkbox" style="width: 18px; height: 18px; accent-color: var(--accent);">
+                <span>Featured</span>
+              </label>
+              <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input id="food-is-veg" type="checkbox" checked style="width: 18px; height: 18px; accent-color: var(--accent);">
+                <span>Pure Veg</span>
+              </label>
+            </div>
+
+            <div style="display: flex; gap: var(--space-3);">
+              <button id="save-food-btn" class="btn btn-primary" style="flex: 1;" type="submit">
+                <i data-lucide="save" aria-hidden="true"></i>
+                <span id="save-food-btn-label">Save Food Item</span>
+              </button>
+              <button id="cancel-edit-btn" class="btn btn-secondary" type="button" hidden>Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Menu Catalog Table -->
+        <section>
+          <div class="admin-toolbar">
+            <div class="admin-toolbar-filters">
+              <div style="flex: 1; min-width: 220px;">
+                <label class="sr-only" for="menu-admin-search">Search catalog</label>
+                <input id="menu-admin-search" class="input" type="search" placeholder="Search food item…">
+              </div>
+              <div>
+                <label class="sr-only" for="menu-admin-category-filter">Filter category</label>
+                <select id="menu-admin-category-filter" class="select">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+              <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem;">
+                <input id="show-archived-checkbox" type="checkbox" style="width: 16px; height: 16px;">
+                <span>Show Archived</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="surface-card table-card">
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Category</th>
+                    <th class="table-num">Price</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-menu-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="confirm-dialog" class="app-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-header">
+      <h3 id="confirm-title" data-slot="dialog-title">Confirm Action</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-action="dialog-close" aria-label="Close modal">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-slot="dialog-message"></p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" data-action="dialog-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" data-action="dialog-confirm">Confirm</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-admin-menu-row">
+    <tr>
+      <td>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <img class="menu-thumb" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="56" height="44">
+          <div>
+            <strong data-slot="name">Dish Name</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" data-slot="meta">10 mins</div>
+          </div>
+        </div>
+      </td>
+      <td><span class="badge badge-neutral" data-slot="category">Category</span></td>
+      <td class="table-num" style="font-weight: 600;" data-slot="price">₹0.00</td>
+      <td><span class="badge" data-slot="availability">Available</span></td>
+      <td>
+        <div class="admin-actions-cell">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="edit">Edit</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="toggle-avail">Sold Out</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="archive">Archive</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="delete">Delete</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/admin-menu.js"></script>
+</body>
+</html>

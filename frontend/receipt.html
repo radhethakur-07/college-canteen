@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Receipt — CampusBite College Canteen</title>
+  <meta name="description" content="Official CampusBite digital receipt with order token, payment status, print & PDF download, and faculty delivery timer.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/receipt.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="portal-brand-link" class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Order Receipt</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a id="nav-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+        <a id="nav-track-link" class="nav-link" href="order-tracking.html">Track Order</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+      </nav>
+
+      <div class="header-actions">
+        <a id="dashboard-return-btn" class="btn btn-secondary btn-sm" href="student-dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="receipt-page">
+    <div class="container">
+      <div class="receipt-toolbar">
+        <div>
+          <h1 style="font-size: 1.65rem;">Order Receipt</h1>
+          <p style="color: var(--text-secondary); font-size: 0.92rem;">Keep your token handy or save a PDF copy for your records.</p>
+        </div>
+
+        <div id="receipt-actions-bar" class="receipt-toolbar-actions" hidden>
+          <a id="track-order-link" class="btn btn-pine" href="order-tracking.html">
+            <i data-lucide="radar" aria-hidden="true"></i>
+            <span>View Live Order Details</span>
+          </a>
+          <button id="print-receipt-btn" class="btn btn-secondary" type="button">
+            <i data-lucide="printer" aria-hidden="true"></i>
+            <span>Print Receipt</span>
+          </button>
+          <button id="download-pdf-btn" class="btn btn-primary" type="button">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>Download PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="receipt-loading" class="surface-card receipt-sheet" style="padding: var(--space-8);">
+        <div class="skeleton" style="height: 84px; width: 100%; margin-bottom: var(--space-5);"></div>
+        <div class="skeleton" style="height: 220px; width: 100%;"></div>
+      </div>
+
+      <article id="receipt-sheet" class="surface-card receipt-sheet" hidden>
+        <div class="receipt-header-band">
+          <div>
+            <span style="font-size: 0.8rem; opacity: 0.82; display: block;">Official Digital Receipt</span>
+            <h2 id="receipt-canteen-name" style="color: #ffffff; font-size: 1.45rem;">CampusBite College Canteen</h2>
+            <span id="receipt-order-id" class="mono" style="font-size: 0.82rem; opacity: 0.82;">Order ID: N/A</span>
+          </div>
+
+          <div class="receipt-token-spotlight">
+            <span class="receipt-token-label">Order Token</span>
+            <span id="receipt-token-number" class="receipt-token-code">N/A</span>
+          </div>
+        </div>
+
+        <div class="receipt-body">
+          <!-- Student Pickup Message OR Teacher 20-Min Server Countdown -->
+          <div id="fulfillment-notice-box" class="fulfillment-notice-box">
+            <div style="flex: 1; min-width: 240px;">
+              <strong id="fulfillment-headline" style="display: block; font-size: 1.05rem; margin-bottom: 4px;">Order Confirmed</strong>
+              <p id="fulfillment-message" style="color: var(--text-secondary); font-size: 0.94rem;"></p>
+            </div>
+
+            <div id="teacher-countdown-panel" hidden style="text-align: right;">
+              <span id="countdown-caption" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Estimated Arrival</span>
+              <div id="teacher-countdown-display" class="countdown-display">--:--</div>
+            </div>
+          </div>
+
+          <!-- Order & Customer Metadata -->
+          <div class="receipt-meta-grid">
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Customer Name</span>
+              <span id="receipt-customer-name" class="receipt-meta-value">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">User Role</span>
+              <span id="receipt-user-role" class="receipt-meta-value">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span id="receipt-id-label" class="receipt-meta-label">Roll No / Teacher ID</span>
+              <span id="receipt-id-value" class="receipt-meta-value mono">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Order Date</span>
+              <span id="receipt-order-date" class="receipt-meta-value">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Order Time</span>
+              <span id="receipt-order-time" class="receipt-meta-value">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Order Status</span>
+              <span id="receipt-order-status" class="badge badge-info">Order Placed</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Payment Method</span>
+              <span id="receipt-payment-method" class="receipt-meta-value">N/A</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Payment Status</span>
+              <span id="receipt-payment-status" class="badge badge-warning">Pending</span>
+            </div>
+            <div class="receipt-meta-item">
+              <span class="receipt-meta-label">Transaction ID</span>
+              <span id="receipt-transaction-id" class="receipt-meta-value mono">N/A</span>
+            </div>
+          </div>
+
+          <div id="receipt-delivery-row" class="alert-banner alert-info" hidden>
+            <i data-lucide="map-pin" aria-hidden="true"></i>
+            <div>
+              <strong>Delivery Location:</strong>
+              <span id="receipt-delivery-location"></span>
+            </div>
+          </div>
+
+          <!-- Ordered Food Items Table -->
+          <div class="receipt-table-wrap">
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th>Food Item</th>
+                  <th class="num">Unit Price</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody id="receipt-items-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="receipt-totals">
+            <div class="receipt-total-row">
+              <span>Subtotal</span>
+              <span id="receipt-subtotal" class="tabular">₹0.00</span>
+            </div>
+            <div class="receipt-total-row">
+              <span>Charges</span>
+              <span id="receipt-charges" class="tabular">₹0.00</span>
+            </div>
+            <div class="receipt-total-row receipt-total-row--grand">
+              <span>Total Paid / Payable</span>
+              <span id="receipt-total" class="tabular">₹0.00</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div id="receipt-error-state" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="file-warning" aria-hidden="true"></i>
+        </div>
+        <h3>Receipt not found or unauthorized</h3>
+        <p id="receipt-error-msg" style="color: var(--text-secondary);">We could not load this order receipt.</p>
+        <a class="btn btn-primary" href="order-history.html">View Order History</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-receipt-row">
+    <tr>
+      <td data-slot="name">Dish Name</td>
+      <td class="num" data-slot="unit-price">₹0.00</td>
+      <td class="num" data-slot="qty">1</td>
+      <td class="num" style="font-weight: 600;" data-slot="subtotal">₹0.00</td>
+    </tr>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script src="js/vendor/jspdf.umd.min.js"></script>
+  <script type="module" src="js/receipt.js"></script>
+</body>
+</html>

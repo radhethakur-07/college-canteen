@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Management — CampusBite Admin</title>
+  <meta name="description" content="Manage incoming student pickup tokens and teacher deliveries, collect COD payments, and inspect the audit trail.">
+  <meta name="theme-color" content="#0F2033">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="admin-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Canteen Admin Console</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-link" href="admin-dashboard.html">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html" aria-current="page">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Order Management</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Food Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>User Management</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="admin-content">
+      <div class="admin-page-head">
+        <div>
+          <h1>Live Order Queue &amp; Fulfillment</h1>
+          <p style="color: var(--text-secondary);">Search by token (e.g. C102), advance pickup/delivery statuses, and mark COD cash collected.</p>
+        </div>
+        <button id="refresh-orders-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="refresh-cw" aria-hidden="true"></i>
+          <span>Refresh Queue</span>
+        </button>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-toolbar-filters">
+          <div style="flex: 1; min-width: 240px;">
+            <label class="sr-only" for="orders-search-input">Search orders</label>
+            <input id="orders-search-input" class="input" type="search" placeholder="Search token C102, customer, roll no, teacher ID…">
+          </div>
+          <div>
+            <label class="sr-only" for="orders-type-filter">Filter fulfillment type</label>
+            <select id="orders-type-filter" class="select">
+              <option value="all">All Types</option>
+              <option value="PICKUP">Student Pickup</option>
+              <option value="DELIVERY">Teacher Delivery</option>
+            </select>
+          </div>
+          <div>
+            <label class="sr-only" for="orders-status-filter">Filter order status</label>
+            <select id="orders-status-filter" class="select">
+              <option value="active">Active Queue</option>
+              <option value="all">All Statuses</option>
+              <option value="ORDER_PLACED">Order Placed</option>
+              <option value="PREPARING">Preparing</option>
+              <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+              <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+              <option value="COLLECTED">Collected</option>
+              <option value="DELIVERED">Delivered</option>
+              <option value="CANCELLED">Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <label class="sr-only" for="orders-payment-filter">Filter payment status</label>
+            <select id="orders-payment-filter" class="select">
+              <option value="all">All Payments</option>
+              <option value="PENDING">Pending Cash</option>
+              <option value="PAID">Paid</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Token &amp; ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th class="table-num">Total</th>
+                <th>Payment</th>
+                <th>Status &amp; Timer</th>
+                <th>Workflow Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="orders-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="clipboard-check" aria-hidden="true"></i>
+        </div>
+        <h2>No matching orders</h2>
+        <p style="color: var(--text-secondary);">Switch the filter to All Statuses or clear your search query.</p>
+      </div>
+
+      <!-- Audit Trail Section -->
+      <section class="surface-card" style="margin-top: var(--space-8); padding: var(--space-6);" aria-labelledby="audit-trail-heading">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 id="audit-trail-heading">Administrative Audit Trail</h2>
+            <p style="font-size: 0.88rem; color: var(--text-muted);">Immutable log of order updates, cash collections, user status changes, and menu edits.</p>
+          </div>
+        </div>
+        <div id="audit-log-list" class="audit-log-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirm-dialog" class="app-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-header">
+      <h3 id="confirm-title" data-slot="dialog-title">Confirm Action</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-action="dialog-close" aria-label="Close modal">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-slot="dialog-message"></p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" data-action="dialog-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" data-action="dialog-confirm">Confirm</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-admin-order-row">
+    <tr>
+      <td>
+        <span class="token-pill" data-slot="token">C102</span>
+        <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;" data-slot="order-id">ID</div>
+        <div style="font-size: 0.76rem; color: var(--text-muted);" data-slot="placed-at">Time</div>
+      </td>
+      <td>
+        <strong data-slot="customer-name">Name</strong>
+        <div style="font-size: 0.8rem; color: var(--text-secondary);" data-slot="customer-meta">Student &bull; Roll</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="customer-phone">Phone</div>
+        <div style="font-size: 0.8rem; color: var(--accent-hover); font-weight: 600;" data-slot="delivery-loc" hidden>Location</div>
+      </td>
+      <td style="max-width: 240px;">
+        <div style="font-size: 0.88rem;" data-slot="items-list">Items</div>
+        <div style="font-size: 0.78rem; color: var(--text-muted);" data-slot="notes" hidden>Note</div>
+      </td>
+      <td class="table-num" style="font-weight: 700;" data-slot="total">₹0.00</td>
+      <td>
+        <div><span class="badge" data-slot="payment-status">Pending</span></div>
+        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;" data-slot="payment-method">COD</div>
+        <div class="mono" style="font-size: 0.74rem; color: var(--text-muted);" data-slot="txn-id"></div>
+      </td>
+      <td>
+        <div><span class="badge" data-slot="order-status">Placed</span></div>
+        <div class="mono" style="font-size: 0.82rem; font-weight: 600; margin-top: 4px;" data-slot="countdown" hidden>20:00</div>
+      </td>
+      <td>
+        <div class="admin-actions-cell" data-slot="actions">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="preparing">Preparing</button>
+          <button type="button" class="btn btn-pine btn-sm" data-action="ready-or-out">Ready</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="complete">Collected</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="mark-paid" hidden>Mark COD Paid</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="cancel">Cancel</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-audit-row">
+    <div class="audit-log-row">
+      <div>
+        <strong data-slot="action">ACTION</strong>
+        <span style="color: var(--text-secondary);" data-slot="notes">Notes</span>
+      </div>
+      <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="time">Timestamp</div>
+    </div>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/admin-orders.js"></script>
+</body>
+</html>

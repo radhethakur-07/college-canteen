@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Food Details — CampusBite College Canteen</title>
+  <meta name="description" content="Inspect dish ingredients, preparation time, availability, and add to your CampusBite canteen order.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a id="portal-brand-link" class="brand-link" href="student-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Smart College Canteen</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a id="nav-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+        <a class="nav-link" href="order-tracking.html">Track Order</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
+          <i data-lucide="shopping-bag" aria-hidden="true"></i>
+          <span>Cart</span>
+          <span id="header-cart-count" class="cart-count-badge">0</span>
+        </a>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="dashboard-page">
+    <div class="container">
+      <div style="margin-bottom: var(--space-5);">
+        <a id="back-to-menu-link" class="btn btn-secondary btn-sm" href="student-dashboard.html">
+          <i data-lucide="arrow-left" aria-hidden="true"></i>
+          <span>Back to Menu</span>
+        </a>
+      </div>
+
+      <div id="food-details-loading" class="surface-card" style="padding: var(--space-8);">
+        <div class="skeleton" style="height: 320px; width: 100%; margin-bottom: var(--space-4);"></div>
+        <div class="skeleton" style="height: 28px; width: 45%;"></div>
+      </div>
+
+      <article id="food-details-card" class="details-grid" hidden>
+        <div class="details-media">
+          <img id="detail-image" src="assets/images/food-placeholder.svg" alt="" width="800" height="600">
+        </div>
+
+        <div class="surface-card details-panel">
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-2);">
+            <span id="detail-category" class="badge badge-neutral">Category</span>
+            <span id="detail-availability" class="badge badge-success">Available</span>
+            <span id="detail-diet" class="badge badge-pine">Pure Veg</span>
+          </div>
+
+          <h1 id="detail-name" style="font-size: 2rem;">Food Item</h1>
+          <p id="detail-description" style="color: var(--text-secondary); font-size: 1.02rem;"></p>
+
+          <div class="details-price-row">
+            <div>
+              <span style="display: block; font-size: 0.82rem; color: var(--text-muted);">Price per serving</span>
+              <span id="detail-price" class="details-price">₹0.00</span>
+            </div>
+            <div style="text-align: right;">
+              <span style="display: block; font-size: 0.82rem; color: var(--text-muted);">Estimated prep time</span>
+              <strong id="detail-prep-time">~10 mins</strong>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3);">
+            <div class="qty-stepper" aria-label="Select quantity">
+              <button id="detail-qty-dec" type="button" class="qty-btn" aria-label="Decrease quantity">&minus;</button>
+              <span id="detail-qty-value" class="qty-value">1</span>
+              <button id="detail-qty-inc" type="button" class="qty-btn" aria-label="Increase quantity">+</button>
+            </div>
+            <button id="detail-add-cart-btn" type="button" class="btn btn-primary btn-lg" style="flex: 1; min-width: 200px;">
+              <i data-lucide="shopping-bag" aria-hidden="true"></i>
+              <span>Add to Cart</span>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <div id="food-details-error" class="empty-state" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="alert-circle" aria-hidden="true"></i>
+        </div>
+        <h2>Food item not found</h2>
+        <p style="color: var(--text-secondary);">This menu item may have been archived or removed by the canteen administrator.</p>
+        <a id="error-back-link" class="btn btn-primary" href="student-dashboard.html">Return to Menu</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/menu.js"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — CampusBite Admin</title>
+  <meta name="description" content="Manage registered college students and teachers, inspect academic/faculty profiles, order histories, and account access.">
+  <meta name="theme-color" content="#0F2033">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="admin-dashboard.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Canteen Admin Console</span>
+        </span>
+      </a>
+
+      <div class="header-actions">
+        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="log-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <nav class="admin-sidebar-nav">
+        <a class="admin-nav-link" href="admin-dashboard.html">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Order Management</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Food Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html" aria-current="page">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>User Management</span>
+        </a>
+      </nav>
+    </aside>
+
+    <main id="main-content" class="admin-content">
+      <div class="admin-page-head">
+        <div>
+          <h1>Registered Users Directory</h1>
+          <p style="color: var(--text-secondary);">Search students and teachers, inspect order histories, or disable/reactivate accounts.</p>
+        </div>
+        <span id="users-count-badge" class="badge badge-neutral">0 users</span>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-toolbar-filters">
+          <div style="flex: 1; min-width: 240px;">
+            <label class="sr-only" for="users-search-input">Search users</label>
+            <input id="users-search-input" class="input" type="search" placeholder="Search name, email, roll no, or teacher ID…">
+          </div>
+          <div>
+            <label class="sr-only" for="users-role-filter">Filter by role</label>
+            <select id="users-role-filter" class="select">
+              <option value="all">All Roles</option>
+              <option value="student">Students Only</option>
+              <option value="teacher">Teachers Only</option>
+            </select>
+          </div>
+          <div>
+            <label class="sr-only" for="users-status-filter">Filter by status</label>
+            <select id="users-status-filter" class="select">
+              <option value="all">All Statuses</option>
+              <option value="active">Active Only</option>
+              <option value="disabled">Disabled Only</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card table-card">
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Roll No / Teacher ID</th>
+                <th>Department / Course</th>
+                <th>Contact</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="users-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
+        <div class="empty-icon-wrap">
+          <i data-lucide="users" aria-hidden="true"></i>
+        </div>
+        <h2>No matching users</h2>
+        <p style="color: var(--text-secondary);">Try clearing your search or changing the role filter.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- User Profile & Order History Modal -->
+  <dialog id="user-detail-dialog" class="app-dialog" style="width: min(720px, calc(100vw - 32px));" aria-labelledby="user-detail-title">
+    <div class="dialog-header">
+      <h2 id="user-detail-title">User Profile Details</h2>
+      <button id="close-user-detail-btn" type="button" class="btn btn-ghost btn-icon" aria-label="Close modal">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="dialog-body" style="max-height: 75vh; overflow-y: auto;">
+      <div id="user-detail-meta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; background: var(--bg-subtle); border-radius: var(--radius-md); margin-bottom: var(--space-5);">
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Full Name</span><strong id="detail-user-name">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Role</span><strong id="detail-user-role">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Email</span><strong id="detail-user-email">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Phone</span><strong id="detail-user-phone">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Roll No / Teacher ID</span><strong id="detail-user-idcode" class="mono">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Course / Div / Sem / Location</span><strong id="detail-user-extra">-</strong></div>
+      </div>
+
+      <h3 style="margin-bottom: var(--space-3);">Individual Order History</h3>
+      <div class="table-scroll">
+        <table class="data-table" style="min-width: 520px;">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Date</th>
+              <th class="table-num">Total</th>
+              <th>Payment</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="user-orders-tbody"></tbody>
+        </table>
+      </div>
+      <p id="user-orders-empty" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;" hidden>No orders placed by this user yet.</p>
+    </div>
+    <div class="dialog-footer">
+      <button id="done-user-detail-btn" type="button" class="btn btn-secondary">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="app-dialog" aria-labelledby="confirm-title">
+    <div class="dialog-header">
+      <h3 id="confirm-title" data-slot="dialog-title">Confirm Action</h3>
+      <button type="button" class="btn btn-ghost btn-icon" data-action="dialog-close" aria-label="Close modal">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p data-slot="dialog-message"></p>
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn btn-secondary" data-action="dialog-cancel">Cancel</button>
+      <button type="button" class="btn btn-primary" data-action="dialog-confirm">Confirm</button>
+    </div>
+  </dialog>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-admin-user-row">
+    <tr>
+      <td><strong data-slot="name">Name</strong></td>
+      <td><span class="badge" data-slot="role">Student</span></td>
+      <td class="mono" data-slot="id-code">-</td>
+      <td data-slot="dept-info">-</td>
+      <td>
+        <div data-slot="phone">-</div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="email">-</div>
+      </td>
+      <td><span class="badge" data-slot="status">Active</span></td>
+      <td>
+        <div class="admin-actions-cell">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="view-user">View</button>
+          <button type="button" class="btn btn-sm" data-action="toggle-active">Disable</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-user-order-mini">
+    <tr>
+      <td><span class="token-pill" data-slot="token">C101</span></td>
+      <td data-slot="date">-</td>
+      <td class="table-num" data-slot="total">₹0.00</td>
+      <td><span class="badge" data-slot="payment">Paid</span></td>
+      <td><span class="badge" data-slot="status">Placed</span></td>
+    </tr>
+  </template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/admin-users.js"></script>
+</body>
+</html>

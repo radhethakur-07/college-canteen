@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — CampusBite College Canteen</title>
+  <meta name="description" content="Register as a Student or Teacher with Brevo email OTP verification to pre-order canteen meals.">
+  <meta name="theme-color" content="#112A24">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="index.html">
+        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
+        <span>
+          CampusBite
+          <span class="brand-subtitle">Smart College Canteen</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary Navigation">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="login.html">Sign In</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="login.html">Existing Member? Sign In</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="auth-main">
+    <div class="container">
+      <div id="config-warning-banner" class="alert-banner alert-warning" style="margin-bottom: var(--space-5);" role="status" hidden>
+        <i data-lucide="alert-triangle" aria-hidden="true"></i>
+        <div>
+          <strong>Supabase configuration pending:</strong> Configure <code>js/config.js</code> and Edge Functions to enable Brevo email OTP registration.
+        </div>
+      </div>
+
+      <div class="auth-layout">
+        <aside class="auth-aside">
+          <div>
+            <span class="badge badge-accent" style="margin-bottom: var(--space-4);">Verified Campus Onboarding</span>
+            <h1 style="font-size: 2rem; margin-bottom: var(--space-3);">Create your account</h1>
+            <p class="auth-aside-muted">
+              Only Students and Teachers can register publicly. Roles are locked on the server after OTP verification.
+            </p>
+          </div>
+
+          <ol class="auth-steps-list">
+            <li class="auth-step-item">
+              <span class="auth-step-num" id="step-badge-1">1</span>
+              <div>
+                <strong>Select role &amp; verify email</strong>
+                <p class="auth-aside-muted">Receive a 6-digit OTP via Brevo API (valid 5 minutes).</p>
+              </div>
+            </li>
+            <li class="auth-step-item">
+              <span class="auth-step-num" id="step-badge-2">2</span>
+              <div>
+                <strong>Confirm 6-digit OTP</strong>
+                <p class="auth-aside-muted">Server-validated single-use verification challenge.</p>
+              </div>
+            </li>
+            <li class="auth-step-item">
+              <span class="auth-step-num" id="step-badge-3">3</span>
+              <div>
+                <strong>Complete campus profile</strong>
+                <p class="auth-aside-muted">Save your unique Roll Number or Teacher ID and launch your dashboard.</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="auth-aside-muted" style="font-size: 0.85rem;">
+            Already registered? <a href="login.html" style="color: #ffffff; text-decoration: underline;">Sign in directly with email OTP</a>.
+          </div>
+        </aside>
+
+        <section class="surface-card auth-card" aria-labelledby="register-heading">
+          <div>
+            <h2 id="register-heading">Campus Registration</h2>
+            <p id="register-step-subtitle" style="color: var(--text-secondary); margin-top: 4px;">
+              Choose Student or Teacher and verify your email first.
+            </p>
+          </div>
+
+          <!-- Public Role Tabs: Strictly Student & Teacher ONLY -->
+          <div id="role-switcher" class="role-switcher" role="tablist" aria-label="Registration role">
+            <button
+              id="tab-student"
+              class="role-tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-role="student"
+            >
+              <i data-lucide="graduation-cap" aria-hidden="true"></i>
+              <span>Student</span>
+            </button>
+            <button
+              id="tab-teacher"
+              class="role-tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-role="teacher"
+            >
+              <i data-lucide="briefcase" aria-hidden="true"></i>
+              <span>Teacher</span>
+            </button>
+          </div>
+
+          <div id="auth-error-alert" class="alert-banner alert-danger" role="alert" hidden>
+            <i data-lucide="alert-circle" aria-hidden="true"></i>
+            <span id="auth-error-text"></span>
+          </div>
+
+          <!-- Step 1: Email Entry -->
+          <form id="register-email-form" class="auth-form" novalidate>
+            <div class="field">
+              <label class="field-label" for="register-email">
+                Email Address <span class="field-required">*</span>
+              </label>
+              <input
+                id="register-email"
+                name="email"
+                class="input"
+                type="email"
+                autocomplete="email"
+                spellcheck="false"
+                placeholder="student@college.edu…"
+                required
+              >
+              <span class="field-hint">A 6-digit verification code will be sent via Brevo.</span>
+              <span class="field-error" id="register-email-error"></span>
+            </div>
+
+            <button id="send-register-otp-btn" class="btn btn-primary btn-full" type="submit">
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>Send OTP to Email</span>
+            </button>
+          </form>
+
+          <!-- Step 2: OTP Entry -->
+          <form id="register-otp-form" class="auth-form" novalidate hidden>
+            <div class="alert-banner alert-info">
+              <i data-lucide="mail-check" aria-hidden="true"></i>
+              <div>
+                Verification code sent to <strong id="otp-target-email"></strong>.
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="otp-digit-0">
+                6-Digit Email OTP <span class="field-required">*</span>
+              </label>
+              <div class="otp-input-group" id="otp-boxes-container" role="group" aria-label="6-digit OTP verification code">
+                <input id="otp-digit-0" class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="OTP digit 1">
+                <input id="otp-digit-1" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 2">
+                <input id="otp-digit-2" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 3">
+                <input id="otp-digit-3" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 4">
+                <input id="otp-digit-4" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 5">
+                <input id="otp-digit-5" class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="OTP digit 6">
+              </div>
+              <span class="field-error" id="otp-code-error"></span>
+            </div>
+
+            <div class="otp-meta-bar">
+              <span>Expires in <span id="otp-expiry-timer" class="otp-timer-badge">05:00</span></span>
+              <button id="resend-otp-btn" class="btn btn-ghost btn-sm" type="button" disabled>
+                Resend OTP (<span id="resend-cooldown-timer">45s</span>)
+              </button>
+            </div>
+
+            <button id="verify-register-otp-btn" class="btn btn-primary btn-full" type="submit">
+              <i data-lucide="shield-check" aria-hidden="true"></i>
+              <span>Verify OTP &amp; Continue</span>
+            </button>
+
+            <button id="change-email-btn" class="btn btn-secondary btn-full" type="button">
+              Change Email Address
+            </button>
+          </form>
+
+          <!-- Step 3: Profile Completion Form (Shown ONLY after server OTP verification) -->
+          <form id="profile-completion-form" class="auth-form" novalidate hidden>
+            <div class="alert-banner alert-success">
+              <i data-lucide="check-circle-2" aria-hidden="true"></i>
+              <div>
+                Email verified! Complete your <strong id="verified-role-label">Student</strong> details below.
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label class="field-label" for="profile-full-name">
+                  Full Name <span class="field-required">*</span>
+                </label>
+                <input id="profile-full-name" name="full_name" class="input" type="text" autocomplete="name" placeholder="Aarav Sharma…" required>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="profile-phone">
+                  Phone Number <span class="field-required">*</span>
+                </label>
+                <input id="profile-phone" name="phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 9876543210…" required>
+                <span class="field-error"></span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="profile-verified-email">Verified Email Address</label>
+              <input id="profile-verified-email" class="input" type="email" readonly disabled>
+            </div>
+
+            <!-- Student Specific Fields -->
+            <div id="student-fields-group" class="auth-form">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label class="field-label" for="student-roll-number">
+                    Roll Number <span class="field-required">*</span>
+                  </label>
+                  <input id="student-roll-number" name="roll_number" class="input" type="text" placeholder="CS2026-042…" required>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="student-course">
+                    Course <span class="field-required">*</span>
+                  </label>
+                  <input id="student-course" name="course" class="input" type="text" placeholder="B.Tech CSE / BCA / B.Com…" required>
+                  <span class="field-error"></span>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label class="field-label" for="student-division">
+                    Division <span class="field-required">*</span>
+                  </label>
+                  <input id="student-division" name="division" class="input" type="text" placeholder="A / B / C…" required>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="student-semester">
+                    Semester <span class="field-required">*</span>
+                  </label>
+                  <select id="student-semester" name="semester" class="select" required>
+                    <option value="">Select semester…</option>
+                    <option value="Sem 1">Semester 1</option>
+                    <option value="Sem 2">Semester 2</option>
+                    <option value="Sem 3">Semester 3</option>
+                    <option value="Sem 4">Semester 4</option>
+                    <option value="Sem 5">Semester 5</option>
+                    <option value="Sem 6">Semester 6</option>
+                    <option value="Sem 7">Semester 7</option>
+                    <option value="Sem 8">Semester 8</option>
+                  </select>
+                  <span class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Teacher Specific Fields -->
+            <div id="teacher-fields-group" class="auth-form" hidden>
+              <div class="form-grid-2">
+                <div class="field">
+                  <label class="field-label" for="teacher-id">
+                    Teacher ID <span class="field-required">*</span>
+                  </label>
+                  <input id="teacher-id" name="teacher_id" class="input" type="text" placeholder="FAC-108…" required>
+                  <span class="field-error"></span>
+                </div>
+
+                <div class="field">
+                  <label class="field-label" for="teacher-delivery-location">
+                    Default Delivery Location
+                  </label>
+                  <input id="teacher-delivery-location" name="delivery_location" class="input" type="text" placeholder="Block B, CS Staffroom…">
+                  <span class="field-error"></span>
+                </div>
+              </div>
+            </div>
+
+            <button id="complete-profile-btn" class="btn btn-primary btn-full" type="submit">
+              <i data-lucide="check" aria-hidden="true"></i>
+              <span>Save Profile &amp; Go to Dashboard</span>
+            </button>
+          </form>
+
+          <div class="auth-switch-note">
+            <span>Already verified your account?</span>
+            <a class="text-link" href="login.html">Sign In Instead</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status">
+      <div class="toast-body">
+        <strong class="toast-title" data-slot="title">Notice</strong>
+        <span class="toast-message" data-slot="message"></span>
+      </div>
+      <button type="button" class="toast-close" data-action="close-toast" aria-label="Dismiss notification">
+        <i data-lucide="x" aria-hidden="true"></i>
+      </button>
+    </div>
+  </template>
+
+  <script src="js/vendor/lucide.min.js"></script>
+  <script src="js/vendor/supabase.min.js"></script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

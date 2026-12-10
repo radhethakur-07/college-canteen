@@ -1,0 +1,226 @@
+/* ==========================================================================
+   CampusBite — Digital Receipt & Server-Backed Countdown (receipt.html)
+   ========================================================================== */
+
+.receipt-page {
+  padding: var(--space-8) 0 var(--space-12);
+}
+
+.receipt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+.receipt-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.receipt-sheet {
+  max-width: 780px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.receipt-header-band {
+  background-color: var(--brand-pine);
+  color: var(--text-inverse);
+  padding: var(--space-6) var(--space-8);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.receipt-header-band h1 {
+  color: #ffffff;
+  font-size: 1.55rem;
+}
+
+.receipt-token-spotlight {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3) var(--space-5);
+  text-align: center;
+}
+
+.receipt-token-label {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.82;
+}
+
+.receipt-token-code {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-body {
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+@media (max-width: 600px) {
+  .receipt-header-band,
+  .receipt-body {
+    padding: var(--space-5);
+  }
+}
+
+.fulfillment-notice-box {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.fulfillment-notice-box--teacher {
+  background-color: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.countdown-display {
+  font-family: var(--font-mono);
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: var(--brand-navy);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.countdown-display--delivered {
+  color: var(--success);
+}
+
+.countdown-display--delayed {
+  color: var(--danger);
+}
+
+.receipt-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+}
+
+@media (max-width: 680px) {
+  .receipt-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.receipt-meta-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.receipt-meta-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.receipt-meta-value {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: break-word;
+}
+
+.receipt-table-wrap {
+  overflow-x: auto;
+}
+
+.receipt-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.receipt-table th,
+.receipt-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border-hairline);
+  text-align: left;
+  font-size: 0.94rem;
+}
+
+.receipt-table th {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-subtle);
+}
+
+.receipt-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt-totals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-left: auto;
+  width: min(320px, 100%);
+}
+
+.receipt-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+}
+
+.receipt-total-row--grand {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--brand-pine);
+  padding-top: var(--space-2);
+  border-top: 2px solid var(--border-strong);
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .receipt-toolbar,
+  .toast-region,
+  .alert-banner {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .receipt-page {
+    padding: 0;
+  }
+
+  .receipt-sheet {
+    box-shadow: none;
+    border: 1px solid #cccccc;
+    max-width: 100%;
+  }
+}
