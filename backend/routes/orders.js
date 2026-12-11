@@ -175,6 +175,9 @@ router.post(
         );
       }
       razorpayOrderId = rzpJson.id;
+      console.log(
+        `Razorpay order created: ${razorpayOrderId} (key: ${razorpayKeyId.slice(0, 14)}..., amount: ${amountPaise})`
+      );
     }
 
     const { data: rpcResult, error: rpcErr } = await supabaseAdmin.rpc("create_order_atomic", {

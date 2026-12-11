@@ -6,9 +6,9 @@ import {
   initSharedShell,
   isValidEmailFormat,
   isValidPhoneFormat,
-  renderIcons,
   setFieldError,
   showToast,
+  wirePasswordToggles,
 } from "./utils.js";
 
 /**
@@ -20,8 +20,36 @@ export function getDashboardUrlForRole(role) {
   return "student-dashboard.html";
 }
 
+export function clearBrowserSupabaseStorage() {
+  for (const store of [window.localStorage, window.sessionStorage]) {
+    if (!store) continue;
+    const toRemove = [];
+    for (let i = 0; i < store.length; i += 1) {
+      const k = store.key(i);
+      if (k && ((k.startsWith("sb-") && k.includes("auth-token")) || k.includes("supabase.auth.token"))) {
+        toRemove.push(k);
+      }
+    }
+    toRemove.forEach((k) => store.removeItem(k));
+  }
+}
+
+async function persistAuthSession(sessionPayload, errorMessage) {
+  if (!sessionPayload?.access_token || !sessionPayload?.refresh_token) return null;
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase.auth.setSession({
+    access_token: sessionPayload.access_token,
+    refresh_token: sessionPayload.refresh_token,
+  });
+  if (error) {
+    throw new Error(errorMessage || "Failed to initialize authenticated login session.");
+  }
+  return data?.session ?? null;
+}
+
 /**
- * Fetches current Supabase session + authoritative profile row.
+ * Fetches current Supabase session + authoritative profile row after validating
+ * that the token is still active on Supabase Auth (prevents revoked/stale sessions).
  */
 export async function getCurrentSessionProfile() {
   if (!isSupabaseConfigured()) {
@@ -30,25 +58,54 @@ export async function getCurrentSessionProfile() {
 
   const supabase = getSupabaseClient();
   const {
-    data: { session },
+    data: { session: cachedSession },
   } = await supabase.auth.getSession();
 
-  if (!session?.user) {
+  if (!cachedSession?.user || !cachedSession?.access_token) {
     return { session: null, user: null, profile: null };
   }
+
+  const { data: userData, error: userErr } = await supabase.auth.getUser();
+  if (userErr || !userData?.user) {
+    const status = Number(userErr?.status || 0);
+    const msg = String(userErr?.message || "").toLowerCase();
+    const isRevokedOrInvalid =
+      status === 401 ||
+      status === 403 ||
+      msg.includes("session") ||
+      msg.includes("jwt") ||
+      msg.includes("token") ||
+      msg.includes("unauthorized") ||
+      !userData?.user;
+    if (isRevokedOrInvalid) {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Ignore cleanup failure
+      }
+      clearBrowserSupabaseStorage();
+      return { session: null, user: null, profile: null };
+    }
+  }
+
+  const {
+    data: { session: activeSession },
+  } = await supabase.auth.getSession();
+  const verifiedUser = userData?.user || activeSession?.user || cachedSession.user;
+  const currentSession = activeSession || cachedSession;
 
   const { data: profile, error } = await supabase
     .from("profiles")
     .select("*")
-    .eq("id", session.user.id)
+    .eq("id", verifiedUser.id)
     .maybeSingle();
 
   if (error) {
     console.error("Profile fetch error:", error);
-    return { session, user: session.user, profile: null };
+    return { session: currentSession, user: verifiedUser, profile: null };
   }
 
-  return { session, user: session.user, profile: profile || null };
+  return { session: currentSession, user: verifiedUser, profile: profile || null };
 }
 
 /**
@@ -92,12 +149,13 @@ export async function logoutCurrentUser() {
   try {
     if (isSupabaseConfigured()) {
       const supabase = getSupabaseClient();
-      await supabase.auth.signOut();
+      await supabase.auth.signOut({ scope: "local" });
     }
   } catch (err) {
     console.error("Sign out error:", err);
   } finally {
-    window.location.replace("login.html");
+    clearBrowserSupabaseStorage();
+    window.location.replace("login.html?logged_out=1");
   }
 }
 
@@ -117,24 +175,6 @@ function showAuthError(message) {
   }
 }
 
-function wirePasswordToggles() {
-  document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.dataset.togglePassword;
-      const input = document.getElementById(targetId);
-      if (!input) return;
-      const showing = input.type === "text";
-      input.type = showing ? "password" : "text";
-      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
-      const iconEl = btn.querySelector("[data-lucide]");
-      if (iconEl) {
-        iconEl.setAttribute("data-lucide", showing ? "eye" : "eye-off");
-        renderIcons(btn);
-      }
-    });
-  });
-}
-
 async function initAuthPages() {
   const isLoginPage = Boolean(document.getElementById("login-password-form"));
   const isRegisterPage = Boolean(document.getElementById("register-email-form"));
@@ -144,6 +184,17 @@ async function initAuthPages() {
   wirePasswordToggles();
 
   const params = new URLSearchParams(window.location.search);
+  if (params.get("logged_out") === "1") {
+    try {
+      if (isSupabaseConfigured()) {
+        await getSupabaseClient().auth.signOut({ scope: "local" });
+      }
+    } catch {
+      // Non-blocking cleanup
+    }
+    clearBrowserSupabaseStorage();
+    window.history.replaceState({}, "", window.location.pathname);
+  }
   if (params.get("disabled") === "1") {
     showAuthError("Your account has been disabled by the canteen administrator.");
   }
@@ -240,12 +291,7 @@ async function initAuthPages() {
       submitBtn.disabled = true;
       try {
         const data = await invokeEdgeFunction("login-password", { email, password }, false);
-        const supabase = getSupabaseClient();
-        const { error: setSessionErr } = await supabase.auth.setSession({
-          access_token: data.session.access_token,
-          refresh_token: data.session.refresh_token,
-        });
-        if (setSessionErr) throw new Error("Verified credentials, but failed to store login session.");
+        await persistAuthSession(data.session, "Verified credentials, but failed to store login session.");
 
         showToast("Welcome Back", "Signed in successfully.", "success");
         window.location.replace(getDashboardUrlForRole(data.profile.role));
@@ -376,15 +422,7 @@ async function initAuthPages() {
         purpose: activePurpose,
       });
 
-      const supabase = getSupabaseClient();
-      const { error: setSessionErr } = await supabase.auth.setSession({
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token,
-      });
-
-      if (setSessionErr) {
-        throw new Error("Verified OTP, but failed to store login session.");
-      }
+      await persistAuthSession(data.session, "Verified OTP, but failed to store login session.");
 
       otpCtrl.stopTimers();
 
@@ -521,6 +559,12 @@ async function initAuthPages() {
     saveBtn.disabled = true;
     try {
       const res = await invokeEdgeFunction("complete-profile", payload, true);
+      if (res.session?.access_token && res.session?.refresh_token) {
+        await persistAuthSession(
+          res.session,
+          "Account created, but could not refresh your login session. Please sign in."
+        );
+      }
       showToast("Account Created", "Redirecting to your dashboard…", "success");
       window.location.replace(getDashboardUrlForRole(res.profile.role));
     } catch (err) {

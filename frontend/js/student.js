@@ -59,7 +59,13 @@ async function initStudentDashboard() {
   document.getElementById("cancel-profile-btn")?.addEventListener("click", () => dialog?.close());
 
   bindProfilePasswordForm(async (password) => {
-    await invokeEdgeFunction("set-password", { password }, true);
+    const res = await invokeEdgeFunction("set-password", { password }, true);
+    if (res?.session?.access_token && res?.session?.refresh_token) {
+      await supabase.auth.setSession({
+        access_token: res.session.access_token,
+        refresh_token: res.session.refresh_token,
+      });
+    }
   });
 
   profileForm?.addEventListener("submit", async (e) => {

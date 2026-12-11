@@ -141,6 +141,10 @@ router.post(
       throw new HttpError(500, "Payment verified, but order confirmation failed.");
     }
 
+    console.log(
+      `Razorpay payment verified & confirmed: payment=${razorpayPaymentId}, order=${razorpayOrderId}, status=${finalRzpStatus}`
+    );
+
     return res.json({
       ok: true,
       order: confirmResult.order,

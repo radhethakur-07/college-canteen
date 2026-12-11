@@ -4,10 +4,61 @@ import { normalizeEmail } from "../lib/security.js";
 
 const router = Router();
 
+/**
+ * Re-establishes a fresh Supabase Auth session after password changes so the
+ * browser holds an unrevoked JWT & refresh token for subsequent API calls.
+ */
+async function issueFreshPasswordSession(supabaseAdmin, supabaseAnon, email, password) {
+  const { data: signInData, error: signInErr } = await supabaseAnon.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  if (!signInErr && signInData?.session) {
+    return {
+      session: {
+        access_token: signInData.session.access_token,
+        refresh_token: signInData.session.refresh_token,
+        expires_in: signInData.session.expires_in,
+        token_type: signInData.session.token_type,
+      },
+      user: signInData.user,
+    };
+  }
+
+  const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+    type: "magiclink",
+    email,
+  });
+
+  if (linkErr || !linkData?.properties?.hashed_token) {
+    throw new HttpError(500, "Failed to issue refreshed session after saving password.");
+  }
+
+  const { data: verifiedData, error: verifyErr } = await supabaseAnon.auth.verifyOtp({
+    token_hash: linkData.properties.hashed_token,
+    type: "magiclink",
+  });
+
+  if (verifyErr || !verifiedData?.session) {
+    throw new HttpError(500, "Failed to exchange refreshed login session.");
+  }
+
+  return {
+    session: {
+      access_token: verifiedData.session.access_token,
+      refresh_token: verifiedData.session.refresh_token,
+      expires_in: verifiedData.session.expires_in,
+      token_type: verifiedData.session.token_type,
+    },
+    user: verifiedData.user,
+  };
+}
+
 router.post(
   "/complete-profile",
   asyncRoute(async (req, res) => {
-    const { supabaseAdmin } = getSupabaseClients();
+    const { supabaseAdmin, supabaseAnon } = getSupabaseClients();
     const { user, profile: existingProfile } = await requireAuthUser(req, supabaseAdmin);
 
     if (existingProfile?.profile_completed) {
@@ -152,14 +203,27 @@ router.post(
       .from("carts")
       .upsert({ user_id: user.id }, { onConflict: "user_id" });
 
-    return res.json({ ok: true, profile: savedProfile });
+    // Changing password via updateUserById revokes existing GoTrue sessions; issue a fresh session now
+    const freshAuth = await issueFreshPasswordSession(
+      supabaseAdmin,
+      supabaseAnon,
+      verifiedEmail,
+      password
+    );
+
+    return res.json({
+      ok: true,
+      profile: savedProfile,
+      session: freshAuth.session,
+      user: freshAuth.user,
+    });
   })
 );
 
 router.post(
   "/set-password",
   asyncRoute(async (req, res) => {
-    const { supabaseAdmin } = getSupabaseClients();
+    const { supabaseAdmin, supabaseAnon } = getSupabaseClients();
     const { user, profile } = await requireAuthUser(req, supabaseAdmin);
 
     const password = String(req.body?.password ?? "");
@@ -180,7 +244,16 @@ router.post(
       throw new HttpError(500, "Failed to update account password.");
     }
 
-    return res.json({ ok: true });
+    const email = normalizeEmail(profile?.email || user.email || "");
+    const freshAuth = email
+      ? await issueFreshPasswordSession(supabaseAdmin, supabaseAnon, email, password)
+      : null;
+
+    return res.json({
+      ok: true,
+      session: freshAuth?.session ?? null,
+      user: freshAuth?.user ?? null,
+    });
   })
 );
 

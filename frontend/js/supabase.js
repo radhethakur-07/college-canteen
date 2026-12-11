@@ -60,11 +60,25 @@ export async function invokeEdgeFunction(endpointName, payload = {}, requireAuth
   }
 
   const baseUrl = String(APP_CONFIG.BACKEND_URL).replace(/\/+$/, "");
-  const response = await fetch(`${baseUrl}/api/${endpointName}`, {
+  let response = await fetch(`${baseUrl}/api/${endpointName}`, {
     method: "POST",
     headers,
     body: JSON.stringify(payload),
   });
+
+  // If access token expired mid-session, attempt one silent refresh before failing
+  if (requireAuth && response.status === 401) {
+    const { data: refreshData } = await supabase.auth.refreshSession().catch(() => ({ data: null }));
+    const freshToken = refreshData?.session?.access_token;
+    if (freshToken && freshToken !== session?.access_token) {
+      headers.Authorization = `Bearer ${freshToken}`;
+      response = await fetch(`${baseUrl}/api/${endpointName}`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(payload),
+      });
+    }
+  }
 
   let data = null;
   try {

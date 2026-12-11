@@ -33,6 +33,7 @@ function createTestBackendState() {
   let tokenCounter = 100;
   const users = new Map(); // id -> auth user
   const profiles = new Map(); // id -> profile row
+  const activeSessions = new Map(); // sid -> userId
   const otps = []; // { id, email, purpose, intended_role, code, expiresAt, consumed, invalidated, attempts }
   const categories = [
     { id: "cat-1", name: "Breakfast", slug: "breakfast", display_order: 1, is_active: true },
@@ -129,8 +130,18 @@ function createTestBackendState() {
   });
 
   function makeJwt(userId) {
-    const payload = Buffer.from(JSON.stringify({ sub: userId, role: "authenticated", exp: 9999999999 })).toString("base64url");
+    const sid = crypto.randomUUID();
+    activeSessions.set(sid, userId);
+    const payload = Buffer.from(
+      JSON.stringify({ sub: userId, sid, role: "authenticated", exp: 9999999999 })
+    ).toString("base64url");
     return `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${payload}.test_sig`;
+  }
+
+  function revokeUserSessions(userId) {
+    for (const [sid, uid] of activeSessions.entries()) {
+      if (uid === userId) activeSessions.delete(sid);
+    }
   }
 
   function decodeUserFromReq(req) {
@@ -139,6 +150,7 @@ function createTestBackendState() {
     if (!token || !token.includes(".")) return null;
     try {
       const p = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf8"));
+      if (!p.sid || activeSessions.get(p.sid) !== p.sub) return null;
       return users.get(p.sub) || null;
     } catch {
       return null;
@@ -148,6 +160,7 @@ function createTestBackendState() {
   return {
     users,
     profiles,
+    activeSessions,
     otps,
     categories,
     foodItems,
@@ -160,6 +173,7 @@ function createTestBackendState() {
     auditLogs,
     nextToken: () => `C${++tokenCounter}`,
     makeJwt,
+    revokeUserSessions,
     decodeUserFromReq,
   };
 }
@@ -214,6 +228,7 @@ function startServers(backend) {
       return send(200, user);
     }
     if (reqUrl.pathname === "/auth/v1/logout") {
+      if (user) backend.revokeUserSessions(user.id);
       return send(204, {});
     }
 
@@ -330,20 +345,29 @@ function startServers(backend) {
       }
 
       if (fn === "set-password") {
-        if (!user) return send(401, { error: "Unauthorized" });
+        if (!user) return send(401, { error: "Invalid or expired session. Please sign in again." });
         const password = String(body.password || "");
         if (password.length < 8) return send(400, { error: "Password must be at least 8 characters." });
         user.password = password;
-        return send(200, { ok: true });
+        backend.revokeUserSessions(user.id);
+        return send(200, {
+          ok: true,
+          session: {
+            access_token: backend.makeJwt(user.id),
+            refresh_token: "test_refresh_token_pw_updated",
+            expires_in: 3600,
+            token_type: "bearer",
+          },
+          user,
+        });
       }
 
       if (fn === "complete-profile") {
-        if (!user) return send(401, { error: "Unauthorized" });
+        if (!user) return send(401, { error: "Invalid or expired session. Please sign in again." });
         const role = user.app_metadata?.intended_role;
         if (role !== "student" && role !== "teacher") return send(403, { error: "Unauthorized role" });
         const password = String(body.password || "");
         if (password.length < 8) return send(400, { error: "Please choose a password with at least 8 characters." });
-        user.password = password;
         if (role === "student") {
           const dupRoll = [...backend.profiles.values()].find(
             (p) => p.roll_number && p.roll_number.toLowerCase() === String(body.roll_number).trim().toLowerCase() && p.id !== user.id
@@ -355,6 +379,9 @@ function startServers(backend) {
           );
           if (dupTeacher) return send(409, { error: "This Teacher ID is already registered to another faculty member." });
         }
+        user.password = password;
+        // Simulate real Supabase GoTrue behavior: password update revokes old session!
+        backend.revokeUserSessions(user.id);
         const saved = {
           id: user.id,
           role,
@@ -372,11 +399,21 @@ function startServers(backend) {
           created_at: new Date().toISOString(),
         };
         backend.profiles.set(user.id, saved);
-        return send(200, { ok: true, profile: saved });
+        return send(200, {
+          ok: true,
+          profile: saved,
+          session: {
+            access_token: backend.makeJwt(user.id),
+            refresh_token: "test_refresh_token_post_pw",
+            expires_in: 3600,
+            token_type: "bearer",
+          },
+          user,
+        });
       }
 
       if (fn === "create-order") {
-        if (!profile) return send(401, { error: "Unauthorized" });
+        if (!profile) return send(401, { error: "Invalid or expired session. Please sign in again." });
         const existing = backend.orders.find((o) => o.user_id === user.id && o.idempotency_key === body.idempotency_key);
         if (existing) return send(200, { ok: true, deduplicated: true, order: existing });
 
@@ -1030,31 +1067,12 @@ async function main() {
     await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
     await cdp.waitFor(`document.getElementById('welcome-title').textContent.includes('Aarav Sharma')`);
 
-    // Logout & verify returning student can log in directly with Email & Password (NO OTP needed!)
-    await cdp.eval(`document.getElementById('logout-btn').click()`);
-    await cdp.waitFor(`location.pathname.endsWith('/login.html')`);
-    await capturePng("03-login-desktop.png");
-
-    await cdp.eval(`
-      document.getElementById('login-password-email').value = 'aarav.student@college.edu';
-      document.getElementById('login-password-input').value = 'WrongPass!';
-      document.getElementById('login-password-submit-btn').click();
-    `);
-    await cdp.waitFor(`document.getElementById('auth-error-text').textContent.includes('Invalid email or password')`);
-
-    await cdp.eval(`
-      document.getElementById('login-password-input').value = 'StudentPass123!';
-      document.getElementById('login-password-submit-btn').click();
-    `);
-    await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
-    await cdp.waitFor(`document.getElementById('welcome-title').textContent.includes('Aarav Sharma')`);
-
     // 3. Test Unauthorized Admin Access by Student
-    console.log("3. Testing Unauthorized Admin Access guard...");
+    console.log("3. Testing Unauthorized Admin Access guard & Post-Signup Order Session...");
     await navigateAndWait("admin-dashboard.html");
     await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
 
-    // 4. Test Menu Browsing, Search, Filter, Cart, Cash at Counter Checkout, Receipt & Tracking
+    // 4. Test Menu Browsing, Cart Persistence, Cash at Counter Checkout (right after registration!), Receipt & Tracking
     console.log("4. Testing Student Menu, Cart Persistence, Cash Checkout & Receipt...");
     await cdp.waitFor(`document.querySelectorAll('#all-food-grid .food-card').length === 4`);
     await capturePng("04-student-dashboard.png");
@@ -1105,6 +1123,31 @@ async function main() {
     await new Promise((r) => setTimeout(r, 150));
     await capturePng("07-order-history-mobile.png");
     await setViewport(1440, 900);
+
+    // Logout & verify returning to login.html NEVER auto-redirects to old student account, then sign in with Email & Password
+    await cdp.eval(`document.getElementById('logout-btn').click()`);
+    await cdp.waitFor(`location.pathname.endsWith('/login.html')`);
+    await navigateAndWait("login.html");
+    await cdp.waitFor(`location.pathname.endsWith('/login.html')`);
+    const leftoverSbKeys = await cdp.eval(
+      `Object.keys(localStorage).filter((k) => k.startsWith('sb-') && k.includes('auth-token'))`
+    );
+    assert(leftoverSbKeys.length === 0, `Logout left stale Supabase tokens in localStorage: ${leftoverSbKeys.join(", ")}`);
+    await capturePng("03-login-desktop.png");
+
+    await cdp.eval(`
+      document.getElementById('login-password-email').value = 'aarav.student@college.edu';
+      document.getElementById('login-password-input').value = 'WrongPass!';
+      document.getElementById('login-password-submit-btn').click();
+    `);
+    await cdp.waitFor(`document.getElementById('auth-error-text').textContent.includes('Invalid email or password')`);
+
+    await cdp.eval(`
+      document.getElementById('login-password-input').value = 'StudentPass123!';
+      document.getElementById('login-password-submit-btn').click();
+    `);
+    await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
+    await cdp.waitFor(`document.getElementById('welcome-title').textContent.includes('Aarav Sharma')`);
 
     // Student logout
     await cdp.eval(`document.getElementById('logout-btn').click()`);

@@ -265,17 +265,22 @@ export function generateIdempotencyKey() {
  * Attaches accessible show/hide toggling to password field eye buttons.
  */
 export function wirePasswordToggles(root = document) {
-  root.querySelectorAll(".password-toggle-btn").forEach((btn) => {
+  root.querySelectorAll(".password-toggle-btn, [data-toggle-password]").forEach((btn) => {
     if (btn.dataset.bound === "true") return;
     btn.dataset.bound = "true";
     btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-target");
+      const targetId = btn.dataset.togglePassword || btn.getAttribute("data-target");
       const input = targetId ? document.getElementById(targetId) : null;
       if (!input) return;
       const show = input.type === "password";
       input.type = show ? "text" : "password";
       btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
       btn.setAttribute("aria-pressed", String(show));
+      const iconEl = btn.querySelector("[data-lucide], svg");
+      if (iconEl) {
+        iconEl.setAttribute("data-lucide", show ? "eye-off" : "eye");
+        renderIcons(btn);
+      }
     });
   });
 }
