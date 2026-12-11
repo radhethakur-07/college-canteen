@@ -1075,7 +1075,16 @@ async function main() {
     // 4. Test Menu Browsing, Cart Persistence, Cash at Counter Checkout (right after registration!), Receipt & Tracking
     console.log("4. Testing Student Menu, Cart Persistence, Cash Checkout & Receipt...");
     await cdp.waitFor(`document.querySelectorAll('#all-food-grid .food-card').length === 4`);
+    // Verify Profile Dropdown toggles cleanly
+    await cdp.eval(`document.getElementById('profile-dropdown-trigger').click()`);
+    await cdp.waitFor(`!document.getElementById('profile-dropdown-panel').hidden`);
+    await cdp.eval(`document.getElementById('profile-dropdown-trigger').click()`);
     await capturePng("04-student-dashboard.png");
+
+    await setViewport(390, 844);
+    await new Promise((r) => setTimeout(r, 120));
+    await capturePng("12-student-dashboard-mobile.png");
+    await setViewport(1440, 900);
 
     // Verify Sold Out item button is disabled
     const soldOutDisabled = await cdp.eval(`
@@ -1122,6 +1131,76 @@ async function main() {
     await setViewport(390, 844);
     await new Promise((r) => setTimeout(r, 150));
     await capturePng("07-order-history-mobile.png");
+
+    // 9-viewport responsive sweep across all customer portal pages (mobile, tablet, desktop)
+    const sweepLayoutCheck = `(() => {
+      if (document.documentElement.scrollWidth > window.innerWidth + 1) {
+        return 'scrollWidth=' + document.documentElement.scrollWidth + ' > innerWidth=' + window.innerWidth + ' on ' + location.pathname;
+      }
+      const controls = document.querySelectorAll('button, .btn, select, input:not([type="hidden"]), textarea');
+      for (const el of controls) {
+        if (el.offsetParent === null) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) continue;
+        let inHorizScroller = false;
+        for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ox = getComputedStyle(p).overflowX;
+          if (ox === 'auto' || ox === 'scroll') { inHorizScroller = true; break; }
+        }
+        if (!inHorizScroller && (rect.left < -2 || rect.right > window.innerWidth + 2)) {
+          return 'Clipped control ' + (el.id || el.className || el.tagName) + ' at ' + window.innerWidth + 'px: [' + Math.round(rect.left) + ',' + Math.round(rect.right) + '] on ' + location.pathname;
+        }
+      }
+      return '';
+    })()`;
+
+    const customerWidths = [360, 375, 390, 430, 768, 1024, 1280, 1440, 1920];
+    const sweepCurrentPageAllWidths = async () => {
+      for (const width of customerWidths) {
+        const height = width <= 430 ? 844 : width <= 1024 ? 1024 : 900;
+        await setViewport(width, height);
+        await new Promise((r) => setTimeout(r, 80));
+        const issue = await cdp.eval(sweepLayoutCheck);
+        assert(!issue, issue);
+      }
+      await setViewport(1440, 900);
+    };
+
+    // 1. Student Dashboard
+    await setViewport(1440, 900);
+    await navigateAndWait("student-dashboard.html");
+    await cdp.waitFor(`document.querySelectorAll('#all-food-grid .food-card').length > 0`);
+    await sweepCurrentPageAllWidths();
+
+    // 2. Food Details + add temporary item so populated Cart & Checkout layouts are swept cleanly
+    await navigateAndWait("food-details.html?id=food-1");
+    await cdp.waitFor(`(() => {
+      const c = document.getElementById('food-details-card');
+      return Boolean(c && !c.hidden && document.getElementById('detail-name')?.textContent?.trim().length > 0);
+    })()`);
+    await sweepCurrentPageAllWidths();
+
+    await cdp.eval(`document.getElementById('detail-add-cart-btn')?.click()`);
+    await cdp.waitFor(`Number(document.querySelector('[data-cart-badge]')?.textContent || '0') >= 1`);
+
+    // 3. Cart & Checkout (populated state across all 9 breakpoints)
+    await navigateAndWait("cart.html");
+    await cdp.waitFor(`(() => { const l = document.getElementById('cart-layout'); return Boolean(l && !l.hidden && document.querySelectorAll('#cart-items-list > *').length > 0); })()`);
+    await sweepCurrentPageAllWidths();
+
+    await navigateAndWait("checkout.html");
+    await cdp.waitFor(`(() => { const l = document.getElementById('checkout-layout'); return Boolean(l && !l.hidden && document.getElementById('place-order-btn')); })()`);
+    await sweepCurrentPageAllWidths();
+
+    // 4. Order Tracking & Order History (ends on Order History where #logout-btn lives)
+    await navigateAndWait("order-tracking.html");
+    await cdp.waitFor(`document.getElementById('tracking-token')?.textContent === 'C101'`);
+    await sweepCurrentPageAllWidths();
+
+    await navigateAndWait("order-history.html");
+    await cdp.waitFor(`document.querySelectorAll('#history-list .history-order-card').length === 1`);
+    await sweepCurrentPageAllWidths();
+
     await setViewport(1440, 900);
 
     // Logout & verify returning to login.html NEVER auto-redirects to old student account, then sign in with Email & Password
@@ -1207,6 +1286,7 @@ async function main() {
     `);
     await cdp.waitFor(`location.pathname.endsWith('/teacher-dashboard.html')`);
     await cdp.waitFor(`document.querySelectorAll('#all-food-grid .food-card').length === 4`);
+    await capturePng("04b-teacher-dashboard.png");
 
     // Add Paneer Roll to teacher cart
     await cdp.eval(`
@@ -1227,6 +1307,8 @@ async function main() {
     await cdp.waitFor(`document.getElementById('receipt-token-number').textContent === 'C102'`);
     const timerBeforeReload = await cdp.eval(`document.getElementById('teacher-countdown-display').textContent`);
     assert(/^(19|20):\d{2}$/.test(timerBeforeReload), `Unexpected teacher countdown: ${timerBeforeReload}`);
+    const hasProgressBar = await cdp.eval(`!document.getElementById('receipt-delivery-progress')?.hidden`);
+    assert(hasProgressBar, "Expected visible delivery progress bar on Teacher receipt");
     await capturePng("06-teacher-receipt-countdown.png");
 
     // Verify countdown survives reload without resetting to 20:00
@@ -1329,20 +1411,47 @@ async function main() {
     await cdp.eval(`document.querySelector('#confirm-dialog [data-action="dialog-confirm"]').click()`);
     await cdp.waitFor(`document.getElementById('users-tbody').textContent.includes('Disabled')`);
 
-    // Mobile 390px overflow checks & mobile screenshots on key app pages
+    // Multi-viewport responsive check across all 9 target widths (360px -> 1920px)
+    const ALL_VIEWPORTS = [
+      [360, 780],
+      [375, 812],
+      [390, 844],
+      [430, 932],
+      [768, 1024],
+      [1024, 768],
+      [1280, 800],
+      [1440, 900],
+      [1920, 1080],
+    ];
+
+    for (const [vw, vh] of ALL_VIEWPORTS) {
+      await setViewport(vw, vh);
+      for (const adminPage of ["admin-dashboard.html", "admin-orders.html", "admin-menu.html", "admin-users.html"]) {
+        await navigateAndWait(adminPage);
+        const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
+        assert(!ov, `Horizontal overflow on ${adminPage} at ${vw}x${vh}`);
+        if (vw === 390 && adminPage === "admin-orders.html") await capturePng("10-admin-orders-mobile.png");
+        if (vw === 390 && adminPage === "admin-users.html") await capturePng("11-admin-users-mobile.png");
+      }
+    }
+
+    // Check receipt PDF generation does not throw + verify mobile receipt
     await setViewport(390, 844);
-    for (const mobilePage of [
-      "login.html",
-      "admin-dashboard.html",
-      "admin-orders.html",
-      `receipt.html?order_id=${studentOrderId}`,
-      `receipt.html?order_id=${teacherOrderId}`,
-    ]) {
-      await navigateAndWait(mobilePage);
-      const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
-      assert(!ov, `Mobile horizontal overflow on ${mobilePage}`);
-      if (mobilePage === "admin-orders.html") await capturePng("10-admin-orders-mobile.png");
-      if (mobilePage === `receipt.html?order_id=${studentOrderId}`) await capturePng("11-student-receipt-mobile.png");
+    await navigateAndWait(`receipt.html?order_id=${studentOrderId}`);
+    const receiptOverflow = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
+    assert(!receiptOverflow, `Horizontal overflow on student receipt at 390px`);
+    await capturePng("11-student-receipt-mobile.png");
+    await cdp.eval(`document.getElementById('download-pdf-btn').click()`);
+
+    // Verify public & auth pages across 360px, 768px, 1280px, 1920px after logging out
+    await cdp.eval(`localStorage.clear()`);
+    for (const [vw, vh] of [[360, 780], [390, 844], [768, 1024], [1280, 800], [1920, 1080]]) {
+      await setViewport(vw, vh);
+      for (const pubPage of ["index.html", "login.html", "register.html"]) {
+        await navigateAndWait(pubPage);
+        const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
+        assert(!ov, `Horizontal overflow on ${pubPage} at ${vw}x${vh}`);
+      }
     }
 
     assert(pageErrors.length === 0, `Uncaught page exceptions: ${pageErrors.join(" | ")}`);

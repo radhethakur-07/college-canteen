@@ -48,7 +48,14 @@ export function calculateCartSubtotal(items) {
 export function updateHeaderCartBadge(itemsOrCount) {
   const count = Array.isArray(itemsOrCount) ? getCartTotalQuantity(itemsOrCount) : Number(itemsOrCount || 0);
   const badge = document.getElementById("header-cart-count");
-  if (badge) badge.textContent = String(count);
+  if (badge) {
+    const prev = Number(badge.textContent || 0);
+    badge.textContent = String(count);
+    if (count > prev) {
+      badge.classList.add("is-bumped");
+      window.setTimeout(() => badge.classList.remove("is-bumped"), 220);
+    }
+  }
   document.querySelectorAll("[data-cart-badge]").forEach((el) => {
     el.textContent = String(count);
     el.hidden = count <= 0;

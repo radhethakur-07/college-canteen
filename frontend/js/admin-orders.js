@@ -37,6 +37,7 @@ async function initAdminOrdersPage() {
   const typeFilter = document.getElementById("orders-type-filter");
   const statusFilter = document.getElementById("orders-status-filter");
   const paymentFilter = document.getElementById("orders-payment-filter");
+  const dateFilter = document.getElementById("orders-date-filter");
 
   let orders = [];
   let auditLogs = [];
@@ -111,12 +112,21 @@ async function initAdminOrdersPage() {
     const typeVal = typeFilter?.value || "all";
     const statusVal = statusFilter?.value || "active";
     const payVal = paymentFilter?.value || "all";
+    const dateVal = dateFilter?.value || "all";
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
 
     const filtered = orders.filter((o) => {
       if (typeVal !== "all" && o.order_type !== typeVal) return false;
       if (statusVal === "active" && !ACTIVE_STATUSES.has(o.order_status)) return false;
       if (statusVal !== "all" && statusVal !== "active" && o.order_status !== statusVal) return false;
       if (payVal !== "all" && o.payment_status !== payVal) return false;
+      if (dateVal !== "all") {
+        const ts = new Date(o.placed_at || o.created_at).getTime();
+        if (dateVal === "today" && ts < startOfToday.getTime()) return false;
+        if (dateVal === "7d" && ts < now - 7 * 24 * 60 * 60 * 1000) return false;
+      }
 
       if (q) {
         const cust = o.profiles || {};
@@ -341,6 +351,7 @@ async function initAdminOrdersPage() {
   typeFilter?.addEventListener("change", renderOrders);
   statusFilter?.addEventListener("change", renderOrders);
   paymentFilter?.addEventListener("change", renderOrders);
+  dateFilter?.addEventListener("change", renderOrders);
 }
 
 initAdminOrdersPage();

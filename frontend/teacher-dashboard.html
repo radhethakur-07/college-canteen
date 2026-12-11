@@ -36,7 +36,41 @@
           <span>Cart</span>
           <span id="header-cart-count" class="cart-count-badge">0</span>
         </a>
-        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+
+        <div id="profile-menu-wrap" class="profile-menu-wrap">
+          <button
+            id="profile-dropdown-trigger"
+            class="profile-dropdown-trigger"
+            type="button"
+            aria-expanded="false"
+            aria-controls="profile-dropdown-panel"
+          >
+            <span id="profile-avatar-initials" class="profile-avatar-circle">F</span>
+            <span id="profile-trigger-name" class="profile-trigger-name">Faculty</span>
+            <i data-lucide="chevron-down" aria-hidden="true" style="width: 15px; height: 15px;"></i>
+          </button>
+
+          <div id="profile-dropdown-panel" class="profile-dropdown-panel" hidden>
+            <div class="profile-dropdown-header">
+              <span id="profile-dropdown-name" class="profile-dropdown-name">Professor</span>
+              <span id="profile-dropdown-role" class="profile-dropdown-role">Faculty Delivery Account</span>
+            </div>
+            <button id="dropdown-profile-btn" class="profile-dropdown-item" type="button">
+              <i data-lucide="user-cog" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+              <span>Profile &amp; Password</span>
+            </button>
+            <a class="profile-dropdown-item" href="order-history.html">
+              <i data-lucide="receipt" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+              <span>Order History</span>
+            </a>
+            <button id="dropdown-logout-btn" class="profile-dropdown-item profile-dropdown-item--danger" type="button">
+              <i data-lucide="log-out" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button" title="Sign Out">
           <i data-lucide="log-out" aria-hidden="true"></i>
           <span>Logout</span>
         </button>
@@ -71,7 +105,11 @@
       </div>
 
       <section class="welcome-banner welcome-banner--teacher" aria-label="Faculty summary">
-        <div>
+        <div class="welcome-banner-copy">
+          <span class="welcome-kicker">
+            <i data-lucide="clock" aria-hidden="true" style="width: 14px; height: 14px;"></i>
+            <span>Priority Campus Staffroom &amp; Cabin Delivery</span>
+          </span>
           <h1 id="welcome-title">Welcome, Professor</h1>
           <div class="welcome-meta">
             <span class="welcome-pill welcome-pill--delivery">
@@ -94,30 +132,41 @@
       </section>
 
       <section class="delivery-bar" aria-label="Faculty Delivery Location">
-        <div class="delivery-bar-info">
-          <i data-lucide="map-pin" aria-hidden="true" style="color: var(--accent);"></i>
-          <div>
-            <strong>Designated Campus Delivery Location</strong>
-            <div style="font-size: 0.85rem; color: var(--text-secondary);">
-              Canteen staff deliver directly here — no counter pickup needed.
+        <div class="delivery-bar-top">
+          <div class="delivery-bar-info">
+            <span class="delivery-bar-icon">
+              <i data-lucide="map-pin" aria-hidden="true"></i>
+            </span>
+            <div>
+              <strong>Designated Campus Delivery Location</strong>
+              <div style="font-size: 0.85rem; color: var(--text-secondary);">
+                Canteen runners deliver directly to your room &mdash; no counter pickup needed.
+              </div>
             </div>
           </div>
+          <form id="quick-delivery-form" class="delivery-bar-form">
+            <label class="sr-only" for="quick-delivery-input">Default delivery room or staffroom</label>
+            <input
+              id="quick-delivery-input"
+              class="input"
+              type="text"
+              placeholder="e.g., Block B, CS Staffroom / Cabin 12…"
+              required
+            >
+            <button id="save-quick-delivery-btn" class="btn btn-pine btn-sm" type="submit">Update Location</button>
+          </form>
         </div>
-        <form id="quick-delivery-form" class="delivery-bar-form">
-          <label class="sr-only" for="quick-delivery-input">Default delivery room or staffroom</label>
-          <input
-            id="quick-delivery-input"
-            class="input"
-            type="text"
-            placeholder="e.g., Block B, CS Staffroom / Cabin 12…"
-            required
-          >
-          <button id="save-quick-delivery-btn" class="btn btn-pine btn-sm" type="submit">Update Location</button>
-        </form>
+
+        <div class="delivery-presets-row" aria-label="Quick campus room presets">
+          <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">Quick select:</span>
+          <button type="button" class="delivery-preset-chip" data-quick-loc="Main Faculty Staffroom">Main Faculty Staffroom</button>
+          <button type="button" class="delivery-preset-chip" data-quick-loc="CS Department Lounge">CS Department Lounge</button>
+          <button type="button" class="delivery-preset-chip" data-quick-loc="Block A, Cabin 105">Block A, Cabin 105</button>
+        </div>
       </section>
 
       <section aria-label="Menu Search and Filters">
-        <div class="menu-toolbar">
+        <div class="surface-card menu-discovery-bar">
           <div class="search-input-wrap">
             <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
             <label class="sr-only" for="menu-search-input">Search food items</label>
@@ -133,7 +182,8 @@
           <div>
             <label class="sr-only" for="menu-sort-select">Sort menu items</label>
             <select id="menu-sort-select" class="select">
-              <option value="featured">Sort: Featured First</option>
+              <option value="featured">Sort: Featured &amp; Popular</option>
+              <option value="newest">Recently Added</option>
               <option value="price-asc">Price: Low to High</option>
               <option value="price-desc">Price: High to Low</option>
               <option value="prep-asc">Fastest Prep Time</option>
@@ -297,8 +347,11 @@
         </div>
         <p class="food-card-desc" data-slot="description">Description</p>
         <div class="food-card-meta">
-          <span data-slot="prep-time">~10 mins</span>
-          <span data-slot="diet-tag">Pure Veg</span>
+          <span class="food-card-meta-pill" data-slot="prep-time">~10 mins</span>
+          <span class="diet-indicator">
+            <span class="diet-square" aria-hidden="true"></span>
+            <span data-slot="diet-tag">Pure Veg</span>
+          </span>
         </div>
         <div class="food-card-actions">
           <div class="qty-stepper" aria-label="Quantity selector">

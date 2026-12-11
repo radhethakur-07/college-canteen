@@ -262,6 +262,72 @@ export function generateIdempotencyKey() {
 }
 
 /**
+ * Initializes header profile dropdown menu with accessible keyboard & outside-click support.
+ */
+export function initProfileDropdown({ fullName = "Account", roleLabel = "Member", onOpenProfile = null, onLogout = null } = {}) {
+  const wrap = document.getElementById("profile-menu-wrap");
+  const trigger = document.getElementById("profile-dropdown-trigger");
+  const panel = document.getElementById("profile-dropdown-panel");
+  if (!wrap || !trigger || !panel) return;
+
+  const initials = String(fullName || "A")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || "")
+    .join("") || "U";
+
+  const avatarEl = document.getElementById("profile-avatar-initials");
+  const triggerNameEl = document.getElementById("profile-trigger-name");
+  const dropNameEl = document.getElementById("profile-dropdown-name");
+  const dropRoleEl = document.getElementById("profile-dropdown-role");
+
+  if (avatarEl) avatarEl.textContent = initials;
+  if (triggerNameEl) triggerNameEl.textContent = fullName.split(" ")[0] || fullName;
+  if (dropNameEl) dropNameEl.textContent = fullName;
+  if (dropRoleEl) dropRoleEl.textContent = roleLabel;
+
+  const closeMenu = () => {
+    panel.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+  };
+
+  trigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = panel.hidden;
+    panel.hidden = !open;
+    trigger.setAttribute("aria-expanded", String(open));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrap.contains(e.target)) closeMenu();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !panel.hidden) {
+      closeMenu();
+      trigger.focus();
+    }
+  });
+
+  const openProfAction = document.getElementById("dropdown-profile-btn");
+  if (openProfAction) {
+    openProfAction.addEventListener("click", () => {
+      closeMenu();
+      onOpenProfile?.();
+    });
+  }
+
+  const logoutAction = document.getElementById("dropdown-logout-btn");
+  if (logoutAction) {
+    logoutAction.addEventListener("click", () => {
+      closeMenu();
+      onLogout?.();
+    });
+  }
+}
+
+/**
  * Attaches accessible show/hide toggling to password field eye buttons.
  */
 export function wirePasswordToggles(root = document) {
@@ -276,9 +342,12 @@ export function wirePasswordToggles(root = document) {
       input.type = show ? "text" : "password";
       btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
       btn.setAttribute("aria-pressed", String(show));
-      const iconEl = btn.querySelector("[data-lucide], svg");
-      if (iconEl) {
-        iconEl.setAttribute("data-lucide", show ? "eye-off" : "eye");
+      const existingIcon = btn.querySelector("svg, [data-lucide]");
+      if (existingIcon) {
+        const nextIcon = document.createElement("i");
+        nextIcon.setAttribute("data-lucide", show ? "eye-off" : "eye");
+        nextIcon.setAttribute("aria-hidden", "true");
+        existingIcon.replaceWith(nextIcon);
         renderIcons(btn);
       }
     });

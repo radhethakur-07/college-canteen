@@ -154,6 +154,8 @@ async function initReceiptPage() {
     const countdownPanel = document.getElementById("teacher-countdown-panel");
     const countdownCaption = document.getElementById("countdown-caption");
     const countdownDisplay = document.getElementById("teacher-countdown-display");
+    const progressWrap = document.getElementById("receipt-delivery-progress");
+    const progressFill = document.getElementById("receipt-delivery-progress-fill");
 
     if (countdownTimer) {
       window.clearInterval(countdownTimer);
@@ -163,9 +165,11 @@ async function initReceiptPage() {
     if (isDelivery) {
       noticeBox.classList.add("fulfillment-notice-box--teacher");
       countdownPanel.hidden = false;
+      if (progressWrap) progressWrap.hidden = false;
 
       const updateDeliveryCountdown = () => {
         countdownDisplay.classList.remove("countdown-display--delivered", "countdown-display--delayed");
+        progressFill?.classList.remove("delivery-progress-fill--delivered", "delivery-progress-fill--delayed");
 
         if (order.order_status === "DELIVERED" || order.delivered_at) {
           headlineEl.textContent = "Order Delivered";
@@ -173,6 +177,10 @@ async function initReceiptPage() {
           countdownCaption.textContent = "Delivery Status";
           countdownDisplay.textContent = "DELIVERED";
           countdownDisplay.classList.add("countdown-display--delivered");
+          if (progressFill) {
+            progressFill.style.width = "100%";
+            progressFill.classList.add("delivery-progress-fill--delivered");
+          }
           if (countdownTimer) {
             window.clearInterval(countdownTimer);
             countdownTimer = null;
@@ -186,6 +194,10 @@ async function initReceiptPage() {
           countdownCaption.textContent = "Delivery Status";
           countdownDisplay.textContent = "CANCELLED";
           countdownDisplay.classList.add("countdown-display--delayed");
+          if (progressFill) {
+            progressFill.style.width = "100%";
+            progressFill.classList.add("delivery-progress-fill--delayed");
+          }
           if (countdownTimer) {
             window.clearInterval(countdownTimer);
             countdownTimer = null;
@@ -199,10 +211,14 @@ async function initReceiptPage() {
         const remainingSec = Math.floor((targetMs - (Date.now() + clockOffsetMs)) / 1000);
 
         if (remainingSec > 0) {
-          headlineEl.textContent = "We're reaching you in 20 minutes.";
+          headlineEl.textContent = "Your order is on its way to you — reaching you in 20 minutes.";
           msgEl.textContent = `Canteen staff will deliver your order directly to ${order.delivery_location || "your designated location"}.`;
           countdownCaption.textContent = "Delivery Countdown";
           countdownDisplay.textContent = formatMmSs(remainingSec);
+          if (progressFill) {
+            const pct = Math.min(96, Math.max(8, Math.round(((1200 - remainingSec) / 1200) * 100)));
+            progressFill.style.width = `${pct}%`;
+          }
         } else {
           headlineEl.textContent = "Delivery Delayed — Staff On The Way";
           msgEl.textContent =
@@ -210,6 +226,10 @@ async function initReceiptPage() {
           countdownCaption.textContent = "Status";
           countdownDisplay.textContent = "00:00 DELAYED";
           countdownDisplay.classList.add("countdown-display--delayed");
+          if (progressFill) {
+            progressFill.style.width = "100%";
+            progressFill.classList.add("delivery-progress-fill--delayed");
+          }
           if (countdownTimer) {
             window.clearInterval(countdownTimer);
             countdownTimer = null;
@@ -224,6 +244,7 @@ async function initReceiptPage() {
     } else {
       noticeBox.classList.remove("fulfillment-notice-box--teacher");
       countdownPanel.hidden = true;
+      if (progressWrap) progressWrap.hidden = true;
       headlineEl.textContent =
         order.order_status === "COLLECTED"
           ? "Order Collected"

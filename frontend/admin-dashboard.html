@@ -35,24 +35,27 @@
 
   <div class="admin-shell">
     <aside class="admin-sidebar" aria-label="Admin Navigation">
-      <nav class="admin-sidebar-nav">
-        <a class="admin-nav-link" href="admin-dashboard.html" aria-current="page">
-          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
-          <span>Overview</span>
-        </a>
-        <a class="admin-nav-link" href="admin-orders.html">
-          <i data-lucide="clipboard-list" aria-hidden="true"></i>
-          <span>Order Management</span>
-        </a>
-        <a class="admin-nav-link" href="admin-menu.html">
-          <i data-lucide="utensils" aria-hidden="true"></i>
-          <span>Food Catalog</span>
-        </a>
-        <a class="admin-nav-link" href="admin-users.html">
-          <i data-lucide="users" aria-hidden="true"></i>
-          <span>User Management</span>
-        </a>
-      </nav>
+      <div class="admin-nav-group">
+        <span class="admin-nav-group-label">Operations</span>
+        <nav class="admin-sidebar-nav">
+          <a class="admin-nav-link" href="admin-dashboard.html" aria-current="page">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Overview</span>
+          </a>
+          <a class="admin-nav-link" href="admin-orders.html">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            <span>Order &amp; Payments</span>
+          </a>
+          <a class="admin-nav-link" href="admin-menu.html">
+            <i data-lucide="utensils" aria-hidden="true"></i>
+            <span>Food Catalog</span>
+          </a>
+          <a class="admin-nav-link" href="admin-users.html">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Users Directory</span>
+          </a>
+        </nav>
+      </div>
     </aside>
 
     <main id="main-content" class="admin-content">
@@ -76,49 +79,73 @@
       <!-- KPI Grid (9 required stats cleanly grouped) -->
       <section class="kpi-grid" aria-label="Key Canteen Metrics">
         <article class="surface-card kpi-card kpi-card--featured">
-          <span class="kpi-label">Total Revenue</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Total Revenue</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="indian-rupee"></i></span>
+          </div>
           <strong id="kpi-total-revenue" class="kpi-value">₹0.00</strong>
           <span class="kpi-sub">Verified &amp; collected orders</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Pending Payments</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Pending Payments</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="wallet"></i></span>
+          </div>
           <strong id="kpi-pending-payments" class="kpi-value">₹0.00</strong>
           <span id="kpi-pending-payments-count" class="kpi-sub">0 COD orders awaiting cash</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Today&rsquo;s Orders</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Today&rsquo;s Orders</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="calendar-check"></i></span>
+          </div>
           <strong id="kpi-todays-orders" class="kpi-value">0</strong>
           <span id="kpi-total-orders-sub" class="kpi-sub">Total lifetime: 0</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Pending / Active Orders</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Pending / Active Orders</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="clock"></i></span>
+          </div>
           <strong id="kpi-pending-orders" class="kpi-value">0</strong>
           <span id="kpi-completed-orders-sub" class="kpi-sub">Completed: 0</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Registered Students</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Registered Students</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+          </div>
           <strong id="kpi-total-students" class="kpi-value">0</strong>
           <span class="kpi-sub">Verified student accounts</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Registered Teachers</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Registered Teachers</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="briefcase"></i></span>
+          </div>
           <strong id="kpi-total-teachers" class="kpi-value">0</strong>
           <span class="kpi-sub">Faculty delivery accounts</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Food Catalog Items</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Food Catalog Items</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="utensils"></i></span>
+          </div>
           <strong id="kpi-total-food-items" class="kpi-value">0</strong>
           <span id="kpi-available-food-sub" class="kpi-sub">0 currently available</span>
         </article>
 
         <article class="surface-card kpi-card">
-          <span class="kpi-label">Completed Orders</span>
+          <div class="kpi-card-top">
+            <span class="kpi-label">Completed Orders</span>
+            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+          </div>
           <strong id="kpi-completed-orders" class="kpi-value">0</strong>
           <span id="kpi-total-orders" class="kpi-sub">Out of 0 total orders</span>
         </article>
@@ -150,13 +177,13 @@
       </section>
 
       <!-- Recent Orders Table -->
-      <section class="surface-card table-card" aria-labelledby="recent-orders-heading">
-        <div style="padding: var(--space-5); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-hairline);">
+      <section class="surface-card table-card responsive-table-card" aria-labelledby="recent-orders-heading">
+        <div style="padding: var(--space-5); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-hairline); background: var(--bg-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
           <h2 id="recent-orders-heading">Recent Incoming Orders</h2>
           <a class="text-link" href="admin-orders.html">Manage All Orders</a>
         </div>
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table responsive-admin-table">
             <thead>
               <tr>
                 <th>Token</th>
@@ -179,16 +206,18 @@
 
   <template id="tpl-admin-recent-order">
     <tr>
-      <td><span class="token-pill" data-slot="token">C101</span></td>
-      <td>
-        <strong data-slot="customer">Name</strong>
-        <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="role-id">Role</div>
+      <td data-label="Token"><span class="token-pill" data-slot="token">C101</span></td>
+      <td data-label="Customer">
+        <div>
+          <strong data-slot="customer">Name</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="role-id">Role</div>
+        </div>
       </td>
-      <td><span class="badge" data-slot="type">Pickup</span></td>
-      <td class="table-num" style="font-weight: 600;" data-slot="total">₹0.00</td>
-      <td><span class="badge" data-slot="payment-status">Pending</span></td>
-      <td><span class="badge" data-slot="order-status">Placed</span></td>
-      <td class="tabular" data-slot="time">—</td>
+      <td data-label="Type"><span class="badge" data-slot="type">Pickup</span></td>
+      <td data-label="Total" class="table-num" style="font-weight: 600;" data-slot="total">₹0.00</td>
+      <td data-label="Payment"><span class="badge" data-slot="payment-status">Pending</span></td>
+      <td data-label="Status"><span class="badge" data-slot="order-status">Placed</span></td>
+      <td data-label="Time" class="tabular" data-slot="time">N/A</td>
     </tr>
   </template>
 

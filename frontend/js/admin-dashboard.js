@@ -36,8 +36,8 @@ function renderCharts(dailyStats = [], categoryStats = []) {
             label: "Orders",
             data: dailyStats.map((d) => Number(d.orders_count || 0)),
             type: "line",
-            borderColor: "#C2410C",
-            backgroundColor: "#C2410C",
+            borderColor: "#C84309",
+            backgroundColor: "#C84309",
             tension: 0.28,
             yAxisID: "yOrders",
           },
@@ -69,7 +69,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
 
   if (catCanvas) {
     if (categoryChartInstance) categoryChartInstance.destroy();
-    const palette = ["#112A24", "#C2410C", "#0F2033", "#15803D", "#B45309", "#63736E"];
+    const palette = ["#112A24", "#C84309", "#2A5C4E", "#0E7490", "#D97706", "#64748B"];
     categoryChartInstance = new window.Chart(catCanvas, {
       type: "doughnut",
       data: {
@@ -147,7 +147,7 @@ async function loadDashboardData() {
       const orderMeta = getOrderStatusMeta(order.order_status);
       const payMeta = getPaymentStatusMeta(order.payment_status);
 
-      row.querySelector("[data-slot='token']").textContent = order.token_number || "—";
+      row.querySelector("[data-slot='token']").textContent = order.token_number || "N/A";
       row.querySelector("[data-slot='customer']").textContent = cust.full_name || "Customer";
       row.querySelector("[data-slot='role-id']").textContent =
         cust.role === "teacher"

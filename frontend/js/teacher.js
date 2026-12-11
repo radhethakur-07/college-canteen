@@ -5,6 +5,7 @@ import { initMenuCatalog } from "./menu.js";
 import {
   bindProfilePasswordForm,
   clearFormErrors,
+  initProfileDropdown,
   initSharedShell,
   isValidPhoneFormat,
   setFieldError,
@@ -33,6 +34,22 @@ async function initTeacherDashboard() {
   }
 
   renderProfileHeader(profile);
+
+  initProfileDropdown({
+    fullName: profile.full_name,
+    roleLabel: `Faculty • ${profile.teacher_id || "Delivery Mode"}`,
+    onOpenProfile: () => openProfileModal(),
+    onLogout: logoutCurrentUser,
+  });
+
+  document.querySelectorAll("[data-quick-loc]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      if (quickInput) {
+        quickInput.value = chip.getAttribute("data-quick-loc") || "";
+        quickInput.focus();
+      }
+    });
+  });
 
   document.getElementById("logout-btn")?.addEventListener("click", logoutCurrentUser);
   document.getElementById("mobile-logout-btn")?.addEventListener("click", logoutCurrentUser);

@@ -30,9 +30,26 @@
 
       <div class="header-actions">
         <a class="btn btn-secondary btn-sm" href="login.html">Sign In</a>
+        <button
+          id="mobile-menu-toggle"
+          class="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <a class="nav-link" href="index.html">Home</a>
+    <a class="nav-link" href="login.html">Sign In</a>
+    <a class="nav-link" href="register.html?role=student">Student Registration</a>
+    <a class="nav-link" href="register.html?role=teacher">Teacher Registration</a>
+  </nav>
 
   <main id="main-content" class="auth-main">
     <div class="container">

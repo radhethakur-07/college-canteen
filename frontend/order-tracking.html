@@ -92,10 +92,13 @@
               <span id="tracking-role-subline" style="font-size: 0.9rem; opacity: 0.88;">Counter Pickup</span>
             </div>
 
-            <div id="tracking-timer-box" style="text-align: right;" hidden>
+            <div id="tracking-timer-box" style="text-align: right; min-width: 190px;" hidden>
               <span style="font-size: 0.78rem; opacity: 0.84; display: block;">Delivery Countdown</span>
-              <div id="tracking-countdown" class="mono" style="font-size: 2rem; font-weight: 700;">20:00</div>
-              <span id="tracking-countdown-note" style="font-size: 0.8rem; opacity: 0.88;">We&rsquo;re reaching you in 20 minutes</span>
+              <div id="tracking-countdown" class="mono" style="font-size: 2rem; font-weight: 700;">--:--</div>
+              <span id="tracking-countdown-note" style="font-size: 0.8rem; opacity: 0.88;">Your order is on its way to you</span>
+              <div id="tracking-delivery-progress" class="tracking-progress-track" aria-label="Delivery progress">
+                <div id="tracking-delivery-progress-fill" class="tracking-progress-fill"></div>
+              </div>
             </div>
 
             <div id="tracking-pickup-badge" style="text-align: right;" hidden>

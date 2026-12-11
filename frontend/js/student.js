@@ -5,6 +5,7 @@ import { initMenuCatalog } from "./menu.js";
 import {
   bindProfilePasswordForm,
   clearFormErrors,
+  initProfileDropdown,
   initSharedShell,
   isValidPhoneFormat,
   setFieldError,
@@ -30,6 +31,13 @@ async function initStudentDashboard() {
   }
 
   renderProfileHeader(profile);
+
+  initProfileDropdown({
+    fullName: profile.full_name,
+    roleLabel: `Student • ${profile.roll_number || "Verified"}`,
+    onOpenProfile: () => openProfileModal(),
+    onLogout: logoutCurrentUser,
+  });
 
   document.getElementById("logout-btn")?.addEventListener("click", logoutCurrentUser);
   document.getElementById("mobile-logout-btn")?.addEventListener("click", logoutCurrentUser);

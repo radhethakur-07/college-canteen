@@ -174,6 +174,7 @@ export async function initMenuCatalog(userId) {
     });
 
     filtered.sort((a, b) => {
+      if (sortBy === "newest") return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
       if (sortBy === "price-asc") return Number(a.price) - Number(b.price);
       if (sortBy === "price-desc") return Number(b.price) - Number(a.price);
       if (sortBy === "prep-asc") return Number(a.prep_time_minutes || 10) - Number(b.prep_time_minutes || 10);

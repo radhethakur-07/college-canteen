@@ -13,9 +13,18 @@
   align-items: start;
 }
 
+.checkout-layout > aside.checkout-panel {
+  position: sticky;
+  top: calc(var(--nav-height) + var(--space-4));
+}
+
 @media (max-width: 900px) {
   .checkout-layout {
     grid-template-columns: 1fr;
+  }
+
+  .checkout-layout > aside.checkout-panel {
+    position: static;
   }
 }
 

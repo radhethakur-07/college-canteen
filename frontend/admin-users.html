@@ -35,24 +35,27 @@
 
   <div class="admin-shell">
     <aside class="admin-sidebar" aria-label="Admin Navigation">
-      <nav class="admin-sidebar-nav">
-        <a class="admin-nav-link" href="admin-dashboard.html">
-          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
-          <span>Overview</span>
-        </a>
-        <a class="admin-nav-link" href="admin-orders.html">
-          <i data-lucide="clipboard-list" aria-hidden="true"></i>
-          <span>Order Management</span>
-        </a>
-        <a class="admin-nav-link" href="admin-menu.html">
-          <i data-lucide="utensils" aria-hidden="true"></i>
-          <span>Food Catalog</span>
-        </a>
-        <a class="admin-nav-link" href="admin-users.html" aria-current="page">
-          <i data-lucide="users" aria-hidden="true"></i>
-          <span>User Management</span>
-        </a>
-      </nav>
+      <div class="admin-nav-group">
+        <span class="admin-nav-group-label">Operations</span>
+        <nav class="admin-sidebar-nav">
+          <a class="admin-nav-link" href="admin-dashboard.html">
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Overview</span>
+          </a>
+          <a class="admin-nav-link" href="admin-orders.html">
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            <span>Order &amp; Payments</span>
+          </a>
+          <a class="admin-nav-link" href="admin-menu.html">
+            <i data-lucide="utensils" aria-hidden="true"></i>
+            <span>Food Catalog</span>
+          </a>
+          <a class="admin-nav-link" href="admin-users.html" aria-current="page">
+            <i data-lucide="users" aria-hidden="true"></i>
+            <span>Users Directory</span>
+          </a>
+        </nav>
+      </div>
     </aside>
 
     <main id="main-content" class="admin-content">
@@ -89,9 +92,9 @@
         </div>
       </div>
 
-      <div class="surface-card table-card">
+      <div class="surface-card table-card responsive-table-card">
         <div class="table-scroll">
-          <table class="data-table">
+          <table class="data-table responsive-admin-table">
             <thead>
               <tr>
                 <th>Name</th>
@@ -178,15 +181,17 @@
 
   <template id="tpl-admin-user-row">
     <tr>
-      <td><strong data-slot="name">Name</strong></td>
-      <td><span class="badge" data-slot="role">Student</span></td>
-      <td class="mono" data-slot="id-code">-</td>
-      <td data-slot="dept-info">-</td>
-      <td>
-        <div data-slot="phone">-</div>
-        <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="email">-</div>
+      <td data-label="Name"><strong data-slot="name">Name</strong></td>
+      <td data-label="Role"><span class="badge" data-slot="role">Student</span></td>
+      <td data-label="ID / Roll" class="mono" data-slot="id-code">-</td>
+      <td data-label="Course / Room" data-slot="dept-info">-</td>
+      <td data-label="Contact">
+        <div>
+          <div data-slot="phone">-</div>
+          <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="email">-</div>
+        </div>
       </td>
-      <td><span class="badge" data-slot="status">Active</span></td>
+      <td data-label="Status"><span class="badge" data-slot="status">Active</span></td>
       <td>
         <div class="admin-actions-cell">
           <button type="button" class="btn btn-secondary btn-sm" data-action="view-user">View</button>

@@ -129,6 +129,7 @@ async function initOrderTrackingPage() {
     const statusBadge = document.getElementById("tracking-status-badge");
     const countdownEl = document.getElementById("tracking-countdown");
     const countdownNoteEl = document.getElementById("tracking-countdown-note");
+    const progressFillEl = document.getElementById("tracking-delivery-progress-fill");
 
     if (countdownInterval) {
       window.clearInterval(countdownInterval);
@@ -140,9 +141,14 @@ async function initOrderTrackingPage() {
       pickupBox.hidden = true;
 
       const tick = () => {
+        progressFillEl?.classList.remove("tracking-progress-fill--delivered", "tracking-progress-fill--delayed");
         if (order.order_status === "DELIVERED" || order.delivered_at) {
           countdownEl.textContent = "DELIVERED";
           countdownNoteEl.textContent = `Delivered at ${formatTime(order.delivered_at || order.updated_at)}`;
+          if (progressFillEl) {
+            progressFillEl.style.width = "100%";
+            progressFillEl.classList.add("tracking-progress-fill--delivered");
+          }
           window.clearInterval(countdownInterval);
           countdownInterval = null;
           return;
@@ -150,6 +156,10 @@ async function initOrderTrackingPage() {
         if (order.order_status === "CANCELLED") {
           countdownEl.textContent = "CANCELLED";
           countdownNoteEl.textContent = "Order cancelled";
+          if (progressFillEl) {
+            progressFillEl.style.width = "100%";
+            progressFillEl.classList.add("tracking-progress-fill--delayed");
+          }
           window.clearInterval(countdownInterval);
           countdownInterval = null;
           return;
@@ -160,10 +170,18 @@ async function initOrderTrackingPage() {
         const remSec = Math.floor((targetMs - (Date.now() + clockOffsetMs)) / 1000);
         if (remSec > 0) {
           countdownEl.textContent = formatMmSs(remSec);
-          countdownNoteEl.textContent = "We're reaching you in 20 minutes";
+          countdownNoteEl.textContent = "Your order is on its way to you (20-min window)";
+          if (progressFillEl) {
+            const pct = Math.min(96, Math.max(8, Math.round(((1200 - remSec) / 1200) * 100)));
+            progressFillEl.style.width = `${pct}%`;
+          }
         } else {
           countdownEl.textContent = "00:00 DELAYED";
           countdownNoteEl.textContent = "Running slightly delayed — staff on the way";
+          if (progressFillEl) {
+            progressFillEl.style.width = "100%";
+            progressFillEl.classList.add("tracking-progress-fill--delayed");
+          }
           window.clearInterval(countdownInterval);
           countdownInterval = null;
         }
