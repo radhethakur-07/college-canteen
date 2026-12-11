@@ -30,7 +30,7 @@ async function initOrderHistoryPage() {
   const { user, profile } = auth;
   const menuUrl = getDashboardUrlForRole(profile.role);
 
-  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "history-browse-link"].forEach((id) => {
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "bottom-menu-link", "history-browse-link"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = menuUrl;
   });
@@ -93,9 +93,9 @@ async function initOrderHistoryPage() {
       const orderMeta = getOrderStatusMeta(order.order_status);
       const payMeta = getPaymentStatusMeta(order.payment_status);
 
-      card.querySelector("[data-slot='token']").textContent = order.token_number || "—";
+      card.querySelector("[data-slot='token']").textContent = order.token_number || "PENDING";
       card.querySelector("[data-slot='date']").textContent = formatDateTime(order.placed_at || order.created_at);
-      card.querySelector("[data-slot='order-id']").textContent = `ID: ${order.id}`;
+      card.querySelector("[data-slot='order-id']").textContent = `Order #${String(order.id || "").slice(0, 8).toUpperCase()}`;
 
       const payEl = card.querySelector("[data-slot='payment-status']");
       payEl.className = `badge ${payMeta.badge}`;
@@ -112,7 +112,7 @@ async function initOrderHistoryPage() {
 
       card.querySelector("[data-slot='payment-method']").textContent =
         order.payment_method === "RAZORPAY" ? "Razorpay Online" : "Cash";
-      card.querySelector("[data-slot='txn-id']").textContent = order.transaction_id || "—";
+      card.querySelector("[data-slot='txn-id']").textContent = order.transaction_id || "N/A";
       card.querySelector("[data-slot='total']").textContent = formatCurrency(order.total_amount);
 
       card.querySelector("[data-slot='track-link']").href = `order-tracking.html?order_id=${encodeURIComponent(

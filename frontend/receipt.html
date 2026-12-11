@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/receipt.css">
 </head>
-<body>
+<body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -31,9 +31,26 @@
 
       <div class="header-actions">
         <a id="dashboard-return-btn" class="btn btn-secondary btn-sm" href="student-dashboard.html">Dashboard</a>
+        <button
+          id="mobile-menu-toggle"
+          class="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <a id="mobile-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+    <a class="nav-link" href="cart.html">Cart</a>
+    <a id="mobile-track-link" class="nav-link" href="order-tracking.html">Track Order</a>
+    <a class="nav-link" href="order-history.html">Order History</a>
+  </nav>
 
   <main id="main-content" class="receipt-page">
     <div class="container">
@@ -65,11 +82,11 @@
       </div>
 
       <article id="receipt-sheet" class="surface-card receipt-sheet" hidden>
-        <div class="receipt-header-band">
-          <div>
-            <span style="font-size: 0.8rem; opacity: 0.82; display: block;">Official Digital Receipt</span>
-            <h2 id="receipt-canteen-name" style="color: #ffffff; font-size: 1.45rem;">CampusBite College Canteen</h2>
-            <span id="receipt-order-id" class="mono" style="font-size: 0.82rem; opacity: 0.82;">Order ID: N/A</span>
+        <div id="receipt-header-band" class="receipt-header-band">
+          <div class="receipt-brand-block">
+            <span class="receipt-kicker">Official Digital Receipt</span>
+            <h2 id="receipt-canteen-name">CampusBite College Canteen</h2>
+            <span id="receipt-order-id" class="receipt-order-id mono">Order ID: N/A</span>
           </div>
 
           <div class="receipt-token-spotlight">
@@ -78,16 +95,20 @@
           </div>
         </div>
 
+        <div class="receipt-perforation" aria-hidden="true">
+          <span class="receipt-perforation-line"></span>
+        </div>
+
         <div class="receipt-body">
           <!-- Student Pickup Message OR Teacher 20-Min Server Countdown -->
           <div id="fulfillment-notice-box" class="fulfillment-notice-box">
-            <div style="flex: 1; min-width: 240px;">
-              <strong id="fulfillment-headline" style="display: block; font-size: 1.05rem; margin-bottom: 4px;">Order Confirmed</strong>
-              <p id="fulfillment-message" style="color: var(--text-secondary); font-size: 0.94rem;"></p>
+            <div class="fulfillment-copy">
+              <strong id="fulfillment-headline">Order Confirmed</strong>
+              <p id="fulfillment-message"></p>
             </div>
 
-            <div id="teacher-countdown-panel" hidden style="text-align: right;">
-              <span id="countdown-caption" style="display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Estimated Arrival</span>
+            <div id="teacher-countdown-panel" class="receipt-countdown-card" hidden>
+              <span id="countdown-caption" class="receipt-countdown-caption">Estimated Arrival</span>
               <div id="teacher-countdown-display" class="countdown-display">--:--</div>
             </div>
           </div>
@@ -132,7 +153,7 @@
             </div>
           </div>
 
-          <div id="receipt-delivery-row" class="alert-banner alert-info" hidden>
+          <div id="receipt-delivery-row" class="receipt-delivery-banner" hidden>
             <i data-lucide="map-pin" aria-hidden="true"></i>
             <div>
               <strong>Delivery Location:</strong>
@@ -141,18 +162,21 @@
           </div>
 
           <!-- Ordered Food Items Table -->
-          <div class="receipt-table-wrap">
-            <table class="receipt-table">
-              <thead>
-                <tr>
-                  <th>Food Item</th>
-                  <th class="num">Unit Price</th>
-                  <th class="num">Qty</th>
-                  <th class="num">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody id="receipt-items-tbody"></tbody>
-            </table>
+          <div class="receipt-items-section">
+            <div class="receipt-section-title">Itemized Summary</div>
+            <div class="receipt-table-wrap">
+              <table class="receipt-table">
+                <thead>
+                  <tr>
+                    <th>Food Item</th>
+                    <th class="num">Unit</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="receipt-items-tbody"></tbody>
+              </table>
+            </div>
           </div>
 
           <div class="receipt-totals">
@@ -161,13 +185,18 @@
               <span id="receipt-subtotal" class="tabular">₹0.00</span>
             </div>
             <div class="receipt-total-row">
-              <span>Charges</span>
+              <span>Platform &amp; Packaging</span>
               <span id="receipt-charges" class="tabular">₹0.00</span>
             </div>
             <div class="receipt-total-row receipt-total-row--grand">
               <span>Total Paid / Payable</span>
               <span id="receipt-total" class="tabular">₹0.00</span>
             </div>
+          </div>
+
+          <div class="receipt-ticket-footer">
+            <span>Verified CampusBite Transaction Record</span>
+            <span id="receipt-footer-hint">Present Token at Canteen Counter</span>
           </div>
         </div>
       </article>
@@ -176,12 +205,31 @@
         <div class="empty-icon-wrap">
           <i data-lucide="file-warning" aria-hidden="true"></i>
         </div>
-        <h3>Receipt not found or unauthorized</h3>
+        <h2>Receipt not found or unauthorized</h2>
         <p id="receipt-error-msg" style="color: var(--text-secondary);">We could not load this order receipt.</p>
         <a class="btn btn-primary" href="order-history.html">View Order History</a>
       </div>
     </div>
   </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a id="bottom-menu-link" class="mobile-bottom-link" href="student-dashboard.html">
+      <i data-lucide="utensils" aria-hidden="true"></i>
+      <span>Menu</span>
+    </a>
+    <a class="mobile-bottom-link" href="cart.html">
+      <i data-lucide="shopping-bag" aria-hidden="true"></i>
+      <span>Cart</span>
+    </a>
+    <a id="bottom-track-link" class="mobile-bottom-link" href="order-tracking.html">
+      <i data-lucide="radar" aria-hidden="true"></i>
+      <span>Track</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-history.html">
+      <i data-lucide="receipt" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+  </nav>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 

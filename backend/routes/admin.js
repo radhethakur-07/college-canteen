@@ -261,12 +261,16 @@ router.post(
     const email = normalizeEmail(req.body?.email ?? "");
     const fullName = String(req.body?.full_name ?? "Canteen Administrator").trim();
     const phone = String(req.body?.phone ?? "9999999999").trim();
+    const password = req.body?.password ? String(req.body.password) : null;
 
     if (!isValidEmail(email)) {
       throw new HttpError(400, "Valid administrator email is required.");
     }
     if (fullName.length < 2) {
       throw new HttpError(400, "Full name is required.");
+    }
+    if (password && password.length < 8) {
+      throw new HttpError(400, "Admin password must be at least 8 characters if provided.");
     }
 
     const { data: existingAuthId } = await supabaseAdmin.rpc("get_auth_user_id_by_email", {
@@ -276,21 +280,25 @@ router.post(
     let userId = existingAuthId ?? null;
 
     if (!userId) {
-      const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+      const createPayload = {
         email,
         email_confirm: true,
-        app_metadata: { role: "admin", otp_verified: true },
-      });
+        app_metadata: { role: "admin", otp_verified: true, has_password: Boolean(password) },
+      };
+      if (password) createPayload.password = password;
+      const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser(createPayload);
       if (createErr || !created?.user) {
         throw new HttpError(500, "Failed to create admin auth account.");
       }
       userId = created.user.id;
     } else {
-      await supabaseAdmin.auth.admin.updateUserById(userId, {
+      const updatePayload = {
         email_confirm: true,
         ban_duration: "none",
-        app_metadata: { role: "admin", otp_verified: true },
-      });
+        app_metadata: { role: "admin", otp_verified: true, has_password: Boolean(password) },
+      };
+      if (password) updatePayload.password = password;
+      await supabaseAdmin.auth.admin.updateUserById(userId, updatePayload);
     }
 
     const { data: savedAdmin, error: upsertErr } = await supabaseAdmin

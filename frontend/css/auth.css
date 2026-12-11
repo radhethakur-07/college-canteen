@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CampusBite — Authentication & Brevo OTP Flow (login.html, register.html)
+   CampusBite — Authentication, Password & Brevo OTP Flow
    ========================================================================== */
 
 .auth-main {
@@ -10,14 +10,18 @@
 
 .auth-layout {
   display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
+  grid-template-columns: 0.9fr 1.1fr;
   gap: var(--space-8);
   align-items: stretch;
 }
 
 @media (max-width: 920px) {
+  .auth-main {
+    padding: var(--space-4) 0 var(--space-8);
+  }
   .auth-layout {
     grid-template-columns: 1fr;
+    gap: var(--space-4);
   }
 }
 
@@ -39,8 +43,8 @@
 }
 
 .auth-aside-muted {
-  color: rgba(250, 248, 244, 0.78);
-  font-size: 0.95rem;
+  color: rgba(250, 248, 244, 0.8);
+  font-size: 0.94rem;
 }
 
 .auth-steps-list {
@@ -77,13 +81,20 @@
   padding: var(--space-8);
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
 }
 
-@media (max-width: 560px) {
-  .auth-card,
+@media (max-width: 640px) {
   .auth-aside {
     padding: var(--space-5);
+    gap: var(--space-4);
+  }
+  .auth-steps-list {
+    display: none;
+  }
+  .auth-card {
+    padding: var(--space-5);
+    gap: var(--space-4);
   }
 }
 
@@ -99,6 +110,7 @@
 
 .role-tab-btn {
   min-height: 44px;
+  padding: 0 var(--space-3);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
   background: transparent;
@@ -143,6 +155,36 @@
   }
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap .input {
+  padding-right: 48px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 4px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.password-toggle-btn:hover {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+}
+
 .otp-input-group {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -150,6 +192,8 @@
 }
 
 .otp-digit {
+  width: 100%;
+  min-width: 0;
   height: 54px;
   text-align: center;
   font-family: var(--font-mono);
@@ -160,6 +204,16 @@
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 400px) {
+  .otp-input-group {
+    gap: 6px;
+  }
+  .otp-digit {
+    height: 46px;
+    font-size: 1.15rem;
+  }
 }
 
 .otp-digit:focus {
@@ -183,6 +237,27 @@
   font-weight: 600;
   color: var(--brand-pine);
   font-variant-numeric: tabular-nums;
+}
+
+.auth-inline-switch {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.text-action-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.text-action-btn:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .auth-switch-note {

@@ -371,4 +371,63 @@ router.post(
   })
 );
 
+router.post(
+  "/login-password",
+  asyncRoute(async (req, res) => {
+    const email = normalizeEmail(req.body?.email ?? "");
+    const password = String(req.body?.password ?? "");
+
+    if (!isValidEmail(email)) {
+      throw new HttpError(400, "Please enter a valid email address.");
+    }
+    if (!password) {
+      throw new HttpError(400, "Please enter your password.");
+    }
+
+    const { supabaseAdmin, supabaseAnon } = getSupabaseClients();
+
+    const { data: existingProfile, error: profLookupErr } = await supabaseAdmin
+      .from("profiles")
+      .select("*")
+      .ilike("email", email)
+      .maybeSingle();
+
+    if (profLookupErr) {
+      throw new HttpError(500, "Unable to verify account status.");
+    }
+    if (!existingProfile || !existingProfile.profile_completed) {
+      throw new HttpError(404, "No completed account found for this email. Please register first.");
+    }
+    if (!existingProfile.is_active) {
+      throw new HttpError(403, "This account has been disabled by the canteen administrator.");
+    }
+
+    const { data: signInData, error: signInErr } = await supabaseAnon.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (signInErr || !signInData?.session) {
+      throw new HttpError(
+        401,
+        "Invalid email or password. If you have not set a password yet, sign in using the Email OTP tab."
+      );
+    }
+
+    return res.json({
+      ok: true,
+      session: {
+        access_token: signInData.session.access_token,
+        refresh_token: signInData.session.refresh_token,
+        expires_in: signInData.session.expires_in,
+        token_type: signInData.session.token_type,
+      },
+      user: signInData.user,
+      profile: existingProfile,
+      needs_profile_completion: false,
+      intended_role: existingProfile.role,
+    });
+  })
+);
+
 export default router;

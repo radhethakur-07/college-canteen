@@ -6,6 +6,7 @@ import {
   initSharedShell,
   isValidEmailFormat,
   isValidPhoneFormat,
+  renderIcons,
   setFieldError,
   showToast,
 } from "./utils.js";
@@ -56,7 +57,7 @@ export async function getCurrentSessionProfile() {
  */
 export async function requireAuthenticatedProfile(allowedRoles = []) {
   if (!isSupabaseConfigured()) {
-    showToast("Configuration Needed", "Configure Supabase inside js/config.js first.", "warning");
+    showToast("Configuration Needed", "Configure Supabase inside frontend/js/config.js first.", "warning");
     return null;
   }
 
@@ -101,7 +102,7 @@ export async function logoutCurrentUser() {
 }
 
 /* ============================================================================
-   Login & Registration Page Controller (runs only on login.html / register.html)
+   Login & Registration Page Controller
    ============================================================================ */
 function showAuthError(message) {
   const banner = document.getElementById("auth-error-alert");
@@ -116,12 +117,31 @@ function showAuthError(message) {
   }
 }
 
+function wirePasswordToggles() {
+  document.querySelectorAll("[data-toggle-password]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.dataset.togglePassword;
+      const input = document.getElementById(targetId);
+      if (!input) return;
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+      const iconEl = btn.querySelector("[data-lucide]");
+      if (iconEl) {
+        iconEl.setAttribute("data-lucide", showing ? "eye" : "eye-off");
+        renderIcons(btn);
+      }
+    });
+  });
+}
+
 async function initAuthPages() {
-  const isLoginPage = Boolean(document.getElementById("login-email-form"));
+  const isLoginPage = Boolean(document.getElementById("login-password-form"));
   const isRegisterPage = Boolean(document.getElementById("register-email-form"));
   if (!isLoginPage && !isRegisterPage) return;
 
   initSharedShell();
+  wirePasswordToggles();
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("disabled") === "1") {
@@ -136,7 +156,6 @@ async function initAuthPages() {
       return;
     }
 
-    // If user verified OTP on register.html but refreshed before completing profile
     if (isRegisterPage && session && user && (!profile || !profile.profile_completed)) {
       const intendedRole = user.app_metadata?.intended_role === "teacher" ? "teacher" : "student";
       enterProfileStep(intendedRole, user.email);
@@ -160,18 +179,97 @@ async function initAuthPages() {
     },
   });
 
-  // Role switcher (Register page only — strictly Student / Teacher)
+  // --------------------------------------------------------------------------
+  // Login Page: Password vs Email OTP Mode Switching
+  // --------------------------------------------------------------------------
+  const loginPasswordForm = document.getElementById("login-password-form");
+  const emailForm = document.getElementById(isLoginPage ? "login-email-form" : "register-email-form");
+  const emailInput = document.getElementById(isLoginPage ? "login-email" : "register-email");
+  const otpForm = document.getElementById(isLoginPage ? "login-otp-form" : "register-otp-form");
+
+  if (isLoginPage) {
+    const tabPassword = document.getElementById("tab-login-password");
+    const tabOtp = document.getElementById("tab-login-otp");
+    const switchToOtpBtn = document.getElementById("switch-to-otp-link");
+
+    function setLoginMode(mode) {
+      showAuthError("");
+      otpCtrl.stopTimers();
+      const useOtp = mode === "otp";
+      tabPassword?.setAttribute("aria-selected", String(!useOtp));
+      tabOtp?.setAttribute("aria-selected", String(useOtp));
+      if (loginPasswordForm) loginPasswordForm.hidden = useOtp;
+      if (emailForm) emailForm.hidden = !useOtp;
+      if (otpForm) otpForm.hidden = true;
+    }
+
+    setLoginMode(params.get("mode") === "otp" ? "otp" : "password");
+
+    tabPassword?.addEventListener("click", () => setLoginMode("password"));
+    tabOtp?.addEventListener("click", () => setLoginMode("otp"));
+    switchToOtpBtn?.addEventListener("click", () => {
+      const typedEmail = String(document.getElementById("login-password-email")?.value || "").trim();
+      setLoginMode("otp");
+      if (typedEmail && emailInput) emailInput.value = typedEmail;
+      emailInput?.focus();
+    });
+
+    loginPasswordForm?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      showAuthError("");
+      clearFormErrors(loginPasswordForm);
+
+      const pwdEmailEl = document.getElementById("login-password-email");
+      const pwdInputEl = document.getElementById("login-password-input");
+      const submitBtn = document.getElementById("login-password-submit-btn");
+
+      const email = String(pwdEmailEl?.value || "").trim().toLowerCase();
+      const password = String(pwdInputEl?.value || "");
+
+      let invalid = false;
+      if (!isValidEmailFormat(email)) {
+        setFieldError(pwdEmailEl, "Please enter a valid email address.");
+        invalid = true;
+      }
+      if (!password) {
+        setFieldError(pwdInputEl, "Please enter your password.");
+        invalid = true;
+      }
+      if (invalid) return;
+
+      submitBtn.disabled = true;
+      try {
+        const data = await invokeEdgeFunction("login-password", { email, password }, false);
+        const supabase = getSupabaseClient();
+        const { error: setSessionErr } = await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+        if (setSessionErr) throw new Error("Verified credentials, but failed to store login session.");
+
+        showToast("Welcome Back", "Signed in successfully.", "success");
+        window.location.replace(getDashboardUrlForRole(data.profile.role));
+      } catch (err) {
+        showAuthError(err.message || "Invalid email or password.");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // Register Page Role Switcher (Student / Teacher ONLY)
+  // --------------------------------------------------------------------------
   const roleSwitcher = document.getElementById("role-switcher");
   const tabStudent = document.getElementById("tab-student");
   const tabTeacher = document.getElementById("tab-teacher");
-  const registerEmailInput = document.getElementById("register-email");
 
   function updateRegisterRoleTabs(role) {
     selectedRole = role === "teacher" ? "teacher" : "student";
     tabStudent?.setAttribute("aria-selected", String(selectedRole === "student"));
     tabTeacher?.setAttribute("aria-selected", String(selectedRole === "teacher"));
-    if (registerEmailInput) {
-      registerEmailInput.placeholder =
+    if (emailInput && isRegisterPage) {
+      emailInput.placeholder =
         selectedRole === "teacher" ? "faculty@college.edu…" : "student@college.edu…";
     }
   }
@@ -182,11 +280,10 @@ async function initAuthPages() {
     tabTeacher?.addEventListener("click", () => updateRegisterRoleTabs("teacher"));
   }
 
-  // Step 1: Send OTP
-  const emailForm = document.getElementById(isLoginPage ? "login-email-form" : "register-email-form");
-  const emailInput = document.getElementById(isLoginPage ? "login-email" : "register-email");
+  // --------------------------------------------------------------------------
+  // OTP Flow (Mandatory for Registration, Optional Tab for Login)
+  // --------------------------------------------------------------------------
   const sendOtpBtn = document.getElementById(isLoginPage ? "send-login-otp-btn" : "send-register-otp-btn");
-  const otpForm = document.getElementById(isLoginPage ? "login-otp-form" : "register-otp-form");
 
   emailForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -226,7 +323,6 @@ async function initAuthPages() {
     }
   });
 
-  // Resend OTP button
   const resendBtn = document.getElementById("resend-otp-btn");
   resendBtn?.addEventListener("click", async () => {
     if (!pendingEmail) return;
@@ -251,7 +347,6 @@ async function initAuthPages() {
     }
   });
 
-  // Change Email button
   document.getElementById("change-email-btn")?.addEventListener("click", () => {
     otpCtrl.stopTimers();
     otpForm.hidden = true;
@@ -260,7 +355,6 @@ async function initAuthPages() {
     showAuthError("");
   });
 
-  // Step 2: Verify OTP
   const verifyBtn = document.getElementById(isLoginPage ? "verify-login-otp-btn" : "verify-register-otp-btn");
   otpForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -300,7 +394,7 @@ async function initAuthPages() {
           return;
         }
         enterProfileStep(data.intended_role || selectedRole, pendingEmail);
-        showToast("Email Verified", "Complete your profile to enter the dashboard.", "success");
+        showToast("Email Verified", "Complete your profile & set a password to finish.", "success");
       } else {
         const dest = getDashboardUrlForRole(data.profile.role);
         showToast("Welcome Back", "Redirecting to your dashboard…", "success");
@@ -314,7 +408,9 @@ async function initAuthPages() {
     }
   });
 
-  // Step 3: Profile Completion Form (Register Page)
+  // --------------------------------------------------------------------------
+  // Step 3: Profile & Password Completion (Register Page)
+  // --------------------------------------------------------------------------
   const profileForm = document.getElementById("profile-completion-form");
   function enterProfileStep(role, email) {
     selectedRole = role === "teacher" ? "teacher" : "student";
@@ -335,7 +431,6 @@ async function initAuthPages() {
     if (studentGroup) studentGroup.hidden = selectedRole !== "student";
     if (teacherGroup) teacherGroup.hidden = selectedRole !== "teacher";
 
-    // Manage required attributes cleanly so browser constraint checks don't block hidden role fields
     studentGroup?.querySelectorAll("input, select").forEach((el) => {
       el.required = selectedRole === "student";
     });
@@ -352,8 +447,13 @@ async function initAuthPages() {
 
     const fullNameInput = document.getElementById("profile-full-name");
     const phoneInput = document.getElementById("profile-phone");
+    const passwordInput = document.getElementById("profile-password");
+    const confirmInput = document.getElementById("profile-confirm-password");
+
     const fullName = String(fullNameInput?.value || "").trim();
     const phone = String(phoneInput?.value || "").trim();
+    const password = String(passwordInput?.value || "");
+    const confirmPassword = String(confirmInput?.value || "");
 
     let hasError = false;
     if (fullName.length < 2) {
@@ -364,8 +464,16 @@ async function initAuthPages() {
       setFieldError(phoneInput, "Enter a valid phone number.");
       hasError = true;
     }
+    if (password.length < 8) {
+      setFieldError(passwordInput, "Password must be at least 8 characters.");
+      hasError = true;
+    }
+    if (confirmPassword !== password) {
+      setFieldError(confirmInput, "Passwords do not match.");
+      hasError = true;
+    }
 
-    const payload = { full_name: fullName, phone };
+    const payload = { full_name: fullName, phone, password };
 
     if (selectedRole === "student") {
       const rollEl = document.getElementById("student-roll-number");
@@ -413,7 +521,7 @@ async function initAuthPages() {
     saveBtn.disabled = true;
     try {
       const res = await invokeEdgeFunction("complete-profile", payload, true);
-      showToast("Registration Complete", "Redirecting to your dashboard…", "success");
+      showToast("Account Created", "Redirecting to your dashboard…", "success");
       window.location.replace(getDashboardUrlForRole(res.profile.role));
     } catch (err) {
       showAuthError(err.message || "Could not save profile.");

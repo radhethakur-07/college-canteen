@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/cart.css">
 </head>
-<body>
+<body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -146,6 +146,26 @@
       <button type="button" class="btn btn-primary" data-action="dialog-confirm">Confirm</button>
     </div>
   </dialog>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a id="bottom-menu-link" class="mobile-bottom-link" href="student-dashboard.html">
+      <i data-lucide="utensils" aria-hidden="true"></i>
+      <span>Menu</span>
+    </a>
+    <a class="mobile-bottom-link" href="cart.html" aria-current="page">
+      <i data-lucide="shopping-bag" aria-hidden="true"></i>
+      <span class="mobile-bottom-badge" data-cart-badge hidden>0</span>
+      <span>Cart</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-tracking.html">
+      <i data-lucide="radar" aria-hidden="true"></i>
+      <span>Track</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-history.html">
+      <i data-lucide="receipt" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+  </nav>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 

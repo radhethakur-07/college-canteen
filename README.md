@@ -15,8 +15,9 @@ CampusBite eliminates break-time counter crowding by allowing students and teach
 
 ## 2. Features
 
-- **Passwordless Brevo 6-Digit Email OTP Authentication**:
-  - 5-minute OTP expiry, 45-second resend cooldown, hourly rate limiting, hashed OTP storage (`SHA-256 + pepper`), attempt limits, and single-use consumption integrated with Supabase Auth sessions.
+- **Mandatory Registration OTP + Flexible Returning Sign-In**:
+  - First-time **Student** and **Teacher** signups require mandatory 6-digit Brevo Email OTP verification (5-minute expiry, 45-second cooldown, rate limiting, hashed OTP storage) and password creation during profile setup.
+  - Returning users sign in immediately via **Email & Password**, with an optional **Login with OTP** tab and password management inside Profile settings.
 - **Role-Locked Onboarding**:
   - Separate **Student** and **Teacher** registration flows.
   - Duplicate email, Roll Number, and Teacher ID prevention at both Express backend and PostgreSQL unique-index layers.
@@ -76,8 +77,8 @@ smart-college-canteen/
 │   │   ├── security.js
 │   │   └── supabaseAdmin.js
 │   ├── routes/
-│   │   ├── otp.js              # /api/send-otp, /api/verify-otp
-│   │   ├── profile.js          # /api/complete-profile
+│   │   ├── otp.js              # /api/send-otp, /api/verify-otp, /api/login-password
+│   │   ├── profile.js          # /api/complete-profile, /api/set-password
 │   │   ├── orders.js           # /api/create-order
 │   │   ├── payments.js         # /api/verify-payment, /api/razorpay-webhook
 │   │   └── admin.js            # /api/admin-manage-order, /api/admin-manage-user, /api/create-admin
@@ -158,7 +159,7 @@ $headers = @{
   "Content-Type" = "application/json"
   "x-admin-bootstrap-secret" = "<YOUR_ADMIN_BOOTSTRAP_SECRET>"
 }
-$body = '{"email":"admin@yourcollege.edu","full_name":"Canteen Admin","phone":"+919999999999"}'
+$body = '{"email":"admin@yourcollege.edu","full_name":"Canteen Admin","phone":"+919999999999","password":"StrongAdminPassword123!"}'
 Invoke-RestMethod -Method Post -Uri "https://<your-render-backend>.onrender.com/api/create-admin" -Headers $headers -Body $body
 ```
 

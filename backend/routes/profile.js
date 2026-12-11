@@ -26,6 +26,7 @@ router.post(
 
     const fullName = String(req.body?.full_name ?? "").trim();
     const phone = String(req.body?.phone ?? "").trim();
+    const password = String(req.body?.password ?? "");
     const verifiedEmail = normalizeEmail(user.email ?? "");
 
     if (fullName.length < 2 || fullName.length > 120) {
@@ -33,6 +34,9 @@ router.post(
     }
     if (!/^[+\d\s()-]{8,20}$/.test(phone)) {
       throw new HttpError(400, "Please enter a valid phone number.");
+    }
+    if (password.length < 8 || password.length > 128) {
+      throw new HttpError(400, "Please create a password with at least 8 characters.");
     }
 
     let profileInsert = {
@@ -108,6 +112,23 @@ router.post(
       };
     }
 
+    // Set the verified user's password and lock role inside Supabase Auth BEFORE marking profile complete
+    const { error: authUpdateErr } = await supabaseAdmin.auth.admin.updateUserById(user.id, {
+      password,
+      email_confirm: true,
+      app_metadata: {
+        role: serverRole,
+        intended_role: serverRole,
+        otp_verified: true,
+        has_password: true,
+      },
+    });
+
+    if (authUpdateErr) {
+      console.error("complete-profile auth password update error:", authUpdateErr);
+      throw new HttpError(500, "Failed to save account password.");
+    }
+
     const { data: savedProfile, error: upsertErr } = await supabaseAdmin
       .from("profiles")
       .upsert(profileInsert, { onConflict: "id" })
@@ -127,19 +148,39 @@ router.post(
       throw new HttpError(500, "Failed to save profile information.");
     }
 
-    await supabaseAdmin.auth.admin.updateUserById(user.id, {
-      app_metadata: {
-        role: serverRole,
-        intended_role: serverRole,
-        otp_verified: true,
-      },
-    });
-
     await supabaseAdmin
       .from("carts")
       .upsert({ user_id: user.id }, { onConflict: "user_id" });
 
     return res.json({ ok: true, profile: savedProfile });
+  })
+);
+
+router.post(
+  "/set-password",
+  asyncRoute(async (req, res) => {
+    const { supabaseAdmin } = getSupabaseClients();
+    const { user, profile } = await requireAuthUser(req, supabaseAdmin);
+
+    const password = String(req.body?.password ?? "");
+    if (password.length < 8 || password.length > 128) {
+      throw new HttpError(400, "Password must be at least 8 characters long.");
+    }
+
+    const { error: updateErr } = await supabaseAdmin.auth.admin.updateUserById(user.id, {
+      password,
+      app_metadata: {
+        ...(user.app_metadata || {}),
+        role: profile?.role || user.app_metadata?.role,
+        has_password: true,
+      },
+    });
+
+    if (updateErr) {
+      throw new HttpError(500, "Failed to update account password.");
+    }
+
+    return res.json({ ok: true });
   })
 );
 

@@ -1,8 +1,9 @@
-import { getSupabaseClient } from "./supabase.js";
+import { getSupabaseClient, invokeEdgeFunction } from "./supabase.js";
 import { logoutCurrentUser, requireAuthenticatedProfile } from "./auth.js";
 import { loadAndSyncCart } from "./cart.js";
 import { initMenuCatalog } from "./menu.js";
 import {
+  bindProfilePasswordForm,
   clearFormErrors,
   initSharedShell,
   isValidPhoneFormat,
@@ -53,8 +54,13 @@ async function initStudentDashboard() {
 
   document.getElementById("open-profile-btn")?.addEventListener("click", openProfileModal);
   document.getElementById("mobile-profile-btn")?.addEventListener("click", openProfileModal);
+  document.getElementById("bottom-profile-btn")?.addEventListener("click", openProfileModal);
   document.getElementById("close-profile-dialog")?.addEventListener("click", () => dialog?.close());
   document.getElementById("cancel-profile-btn")?.addEventListener("click", () => dialog?.close());
+
+  bindProfilePasswordForm(async (password) => {
+    await invokeEdgeFunction("set-password", { password }, true);
+  });
 
   profileForm?.addEventListener("submit", async (e) => {
     e.preventDefault();

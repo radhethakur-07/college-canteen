@@ -297,10 +297,53 @@ function startServers(backend) {
         });
       }
 
+      if (fn === "login-password") {
+        const email = String(body.email || "").trim().toLowerCase();
+        const password = String(body.password || "");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !password) {
+          return send(400, { error: "Please enter both your email address and password." });
+        }
+        const authUser = [...backend.users.values()].find((u) => u.email === email);
+        if (!authUser || !authUser.password || authUser.password !== password) {
+          return send(401, { error: "Invalid email or password. Use 'Login with OTP' if you haven't set a password yet." });
+        }
+        const prof = backend.profiles.get(authUser.id) || null;
+        if (!prof || !prof.profile_completed) {
+          return send(403, { error: "Registration is incomplete. Please register with OTP first." });
+        }
+        if (!prof.is_active) {
+          return send(403, { error: "Your account has been disabled by the canteen administrator." });
+        }
+        return send(200, {
+          ok: true,
+          session: {
+            access_token: backend.makeJwt(authUser.id),
+            refresh_token: "test_refresh_token",
+            expires_in: 3600,
+            token_type: "bearer",
+          },
+          user: authUser,
+          profile: prof,
+          needs_profile_completion: false,
+          intended_role: prof.role,
+        });
+      }
+
+      if (fn === "set-password") {
+        if (!user) return send(401, { error: "Unauthorized" });
+        const password = String(body.password || "");
+        if (password.length < 8) return send(400, { error: "Password must be at least 8 characters." });
+        user.password = password;
+        return send(200, { ok: true });
+      }
+
       if (fn === "complete-profile") {
         if (!user) return send(401, { error: "Unauthorized" });
         const role = user.app_metadata?.intended_role;
         if (role !== "student" && role !== "teacher") return send(403, { error: "Unauthorized role" });
+        const password = String(body.password || "");
+        if (password.length < 8) return send(400, { error: "Please choose a password with at least 8 characters." });
+        user.password = password;
         if (role === "student") {
           const dupRoll = [...backend.profiles.values()].find(
             (p) => p.roll_number && p.roll_number.toLowerCase() === String(body.roll_number).trim().toLowerCase() && p.id !== user.id
@@ -948,8 +991,8 @@ async function main() {
     assert(!landingOverflowMobile, "Landing page overflows horizontally at 390px");
     await capturePng("02-landing-mobile.png");
 
-    // 2. Test Student Registration with Brevo OTP (invalid OTP, valid OTP, profile completion)
-    console.log("2. Testing Student Registration + OTP validation + Duplicate checks...");
+    // 2. Test Student Registration with Brevo OTP (invalid OTP, valid OTP, profile + password completion)
+    console.log("2. Testing Student Registration + OTP validation + Password Setup + Duplicate checks...");
     await setViewport(1440, 900);
     await navigateAndWait("register.html?role=student");
     await cdp.eval(`
@@ -976,11 +1019,32 @@ async function main() {
     await cdp.eval(`
       document.getElementById('profile-full-name').value = 'Aarav Sharma';
       document.getElementById('profile-phone').value = '9876543210';
+      document.getElementById('profile-password').value = 'StudentPass123!';
+      document.getElementById('profile-confirm-password').value = 'StudentPass123!';
       document.getElementById('student-roll-number').value = 'CS2026-042';
       document.getElementById('student-course').value = 'B.Tech CSE';
       document.getElementById('student-division').value = 'A';
       document.getElementById('student-semester').value = 'Sem 5';
       document.getElementById('complete-profile-btn').click();
+    `);
+    await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
+    await cdp.waitFor(`document.getElementById('welcome-title').textContent.includes('Aarav Sharma')`);
+
+    // Logout & verify returning student can log in directly with Email & Password (NO OTP needed!)
+    await cdp.eval(`document.getElementById('logout-btn').click()`);
+    await cdp.waitFor(`location.pathname.endsWith('/login.html')`);
+    await capturePng("03-login-desktop.png");
+
+    await cdp.eval(`
+      document.getElementById('login-password-email').value = 'aarav.student@college.edu';
+      document.getElementById('login-password-input').value = 'WrongPass!';
+      document.getElementById('login-password-submit-btn').click();
+    `);
+    await cdp.waitFor(`document.getElementById('auth-error-text').textContent.includes('Invalid email or password')`);
+
+    await cdp.eval(`
+      document.getElementById('login-password-input').value = 'StudentPass123!';
+      document.getElementById('login-password-submit-btn').click();
     `);
     await cdp.waitFor(`location.pathname.endsWith('/student-dashboard.html')`);
     await cdp.waitFor(`document.getElementById('welcome-title').textContent.includes('Aarav Sharma')`);
@@ -993,7 +1057,7 @@ async function main() {
     // 4. Test Menu Browsing, Search, Filter, Cart, Cash at Counter Checkout, Receipt & Tracking
     console.log("4. Testing Student Menu, Cart Persistence, Cash Checkout & Receipt...");
     await cdp.waitFor(`document.querySelectorAll('#all-food-grid .food-card').length === 4`);
-    await capturePng("03-student-dashboard.png");
+    await capturePng("04-student-dashboard.png");
 
     // Verify Sold Out item button is disabled
     const soldOutDisabled = await cdp.eval(`
@@ -1020,6 +1084,8 @@ async function main() {
 
     await navigateAndWait("checkout.html");
     await cdp.waitFor(`!document.getElementById('checkout-layout').hidden`);
+    const hasTeacherDeliveryOnStudent = await cdp.eval(`document.getElementById('teacher-delivery-box') !== null`);
+    assert(!hasTeacherDeliveryOnStudent, "Student checkout must NEVER show Campus Desk Delivery option");
     await cdp.eval(`
       document.querySelector("input[name='payment_method'][value='COD']").click();
       document.getElementById('place-order-btn').click();
@@ -1028,13 +1094,17 @@ async function main() {
     await cdp.waitFor(`document.getElementById('receipt-token-number').textContent === 'C101'`);
     const studentReceiptText = await cdp.eval(`document.getElementById('fulfillment-message').textContent`);
     assert(studentReceiptText.includes("canteen counter using your token number"), "Missing student pickup receipt message");
-    await capturePng("04-student-receipt.png");
+    await capturePng("05-student-receipt.png");
 
-    // Check Order Tracking & Order History
+    // Check Order Tracking & Order History (including mobile 390px order history screenshot)
     await navigateAndWait("order-tracking.html");
     await cdp.waitFor(`document.getElementById('tracking-token').textContent === 'C101'`);
     await navigateAndWait("order-history.html");
     await cdp.waitFor(`document.querySelectorAll('#history-list .history-order-card').length === 1`);
+    await setViewport(390, 844);
+    await new Promise((r) => setTimeout(r, 150));
+    await capturePng("07-order-history-mobile.png");
+    await setViewport(1440, 900);
 
     // Student logout
     await cdp.eval(`document.getElementById('logout-btn').click()`);
@@ -1057,6 +1127,8 @@ async function main() {
     await cdp.eval(`
       document.getElementById('profile-full-name').value = 'Duplicate Tester';
       document.getElementById('profile-phone').value = '9111222333';
+      document.getElementById('profile-password').value = 'DupPass123!';
+      document.getElementById('profile-confirm-password').value = 'DupPass123!';
       document.getElementById('student-roll-number').value = 'CS2026-042';
       document.getElementById('student-course').value = 'B.Tech';
       document.getElementById('student-division').value = 'B';
@@ -1084,6 +1156,8 @@ async function main() {
     await cdp.eval(`
       document.getElementById('profile-full-name').value = 'Prof. Meera Deshmukh';
       document.getElementById('profile-phone').value = '9822001122';
+      document.getElementById('profile-password').value = 'FacultyPass123!';
+      document.getElementById('profile-confirm-password').value = 'FacultyPass123!';
       document.getElementById('teacher-id').value = 'FAC-108';
       document.getElementById('teacher-delivery-location').value = 'CS Staffroom, Block B';
       document.getElementById('complete-profile-btn').click();
@@ -1110,7 +1184,7 @@ async function main() {
     await cdp.waitFor(`document.getElementById('receipt-token-number').textContent === 'C102'`);
     const timerBeforeReload = await cdp.eval(`document.getElementById('teacher-countdown-display').textContent`);
     assert(/^(19|20):\d{2}$/.test(timerBeforeReload), `Unexpected teacher countdown: ${timerBeforeReload}`);
-    await capturePng("05-teacher-receipt-countdown.png");
+    await capturePng("06-teacher-receipt-countdown.png");
 
     // Verify countdown survives reload without resetting to 20:00
     await new Promise((r) => setTimeout(r, 1500));
@@ -1119,10 +1193,11 @@ async function main() {
     const timerAfterReload = await cdp.eval(`document.getElementById('teacher-countdown-display').textContent`);
     assert(timerAfterReload !== "20:00" && timerAfterReload <= timerBeforeReload, `Countdown did not persist accurately across reload (${timerBeforeReload} -> ${timerAfterReload})`);
 
-    // Also test expired OTP rejection on login
+    // Also test expired OTP rejection via the "Login with OTP" tab
     await cdp.eval(`localStorage.clear()`);
     await navigateAndWait("login.html");
     await cdp.eval(`
+      document.getElementById('tab-login-otp').click();
       document.getElementById('login-email').value = 'meera.faculty@college.edu';
       document.getElementById('send-login-otp-btn').click();
     `);
@@ -1136,10 +1211,11 @@ async function main() {
     await cdp.waitFor(`document.getElementById('otp-code-error').textContent.includes('expired')`);
     await cdp.eval(`localStorage.clear()`);
 
-    // 7. Test Admin Login, Dashboard Charts, User Management, Menu Update & Order Delivery Completion
+    // 7. Test Admin Login via OTP tab, Dashboard Charts, User Management, Menu Update & Organized Order Queue
     console.log("7. Testing Admin Login, Analytics, Users, Menu & Order Fulfillment...");
     await navigateAndWait("login.html");
     await cdp.eval(`
+      document.getElementById('tab-login-otp').click();
       document.getElementById('login-email').value = 'admin@college.edu';
       document.getElementById('send-login-otp-btn').click();
     `);
@@ -1151,7 +1227,7 @@ async function main() {
     `);
     await cdp.waitFor(`location.pathname.endsWith('/admin-dashboard.html')`);
     await cdp.waitFor(`document.getElementById('kpi-total-orders').textContent.includes('2')`);
-    await capturePng("06-admin-dashboard.png");
+    await capturePng("08-admin-dashboard.png");
 
     // Admin Users
     await navigateAndWait("admin-users.html");
@@ -1161,21 +1237,34 @@ async function main() {
     await navigateAndWait("admin-menu.html");
     await cdp.waitFor(`document.querySelectorAll('#admin-menu-tbody tr').length === 4`);
 
-    // Admin Orders: mark C102 Delivered and C101 COD Paid
+    // Admin Orders: mark C102 Delivered via organized queue cards and inspect layout
     await navigateAndWait("admin-orders.html");
-    await cdp.waitFor(`document.querySelectorAll('#admin-orders-tbody tr').length === 2`);
+    await cdp.waitFor(`document.querySelectorAll('#admin-orders-list .admin-order-card').length === 2`);
+    await capturePng("09-admin-orders.png");
     await cdp.eval(`
-      const rowC102 = [...document.querySelectorAll('#admin-orders-tbody tr')].find(r => r.textContent.includes('C102'));
-      rowC102.querySelector('[data-action="complete"]').click();
+      const cardC102 = [...document.querySelectorAll('#admin-orders-list .admin-order-card')].find(r => r.textContent.includes('C102'));
+      cardC102.querySelector('[data-action="complete"]').click();
     `);
     await cdp.waitFor(`
-      [...document.querySelectorAll('#admin-orders-tbody tr')].every(r => !r.textContent.includes('C102')) ||
+      [...document.querySelectorAll('#admin-orders-list .admin-order-card')].every(r => !r.textContent.includes('C102')) ||
       [...document.querySelectorAll('#audit-log-list .audit-log-row')].some(a => a.textContent.includes('C102'))
     `);
-    await capturePng("07-admin-orders.png");
+
+    // Also test collecting COD cash on C101
+    await cdp.eval(`
+      const cardC101 = [...document.querySelectorAll('#admin-orders-list .admin-order-card')].find(r => r.textContent.includes('C101'));
+      cardC101.querySelector('[data-action="mark-paid"]').click();
+    `);
+    await cdp.waitFor(`document.getElementById('confirm-dialog').open`);
+    await cdp.eval(`document.querySelector('#confirm-dialog [data-action="dialog-confirm"]').click()`);
+    await cdp.waitFor(`
+      [...document.querySelectorAll('#admin-orders-list .admin-order-card')]
+        .find(r => r.textContent.includes('C101'))?.textContent.includes('Paid')
+    `);
 
     // Verify Teacher receipt now displays DELIVERED (countdown stopped!)
     const teacherOrderId = backend.orders.find((o) => o.token_number === "C102").id;
+    const studentOrderId = backend.orders.find((o) => o.token_number === "C101").id;
     await navigateAndWait(`receipt.html?order_id=${teacherOrderId}`);
     await cdp.waitFor(`document.getElementById('teacher-countdown-display').textContent === 'DELIVERED'`);
 
@@ -1197,12 +1286,20 @@ async function main() {
     await cdp.eval(`document.querySelector('#confirm-dialog [data-action="dialog-confirm"]').click()`);
     await cdp.waitFor(`document.getElementById('users-tbody').textContent.includes('Disabled')`);
 
-    // Mobile 390px overflow checks on key app pages
+    // Mobile 390px overflow checks & mobile screenshots on key app pages
     await setViewport(390, 844);
-    for (const mobilePage of ["admin-dashboard.html", "admin-orders.html", `receipt.html?order_id=${teacherOrderId}`]) {
+    for (const mobilePage of [
+      "login.html",
+      "admin-dashboard.html",
+      "admin-orders.html",
+      `receipt.html?order_id=${studentOrderId}`,
+      `receipt.html?order_id=${teacherOrderId}`,
+    ]) {
       await navigateAndWait(mobilePage);
       const ov = await cdp.eval(`document.documentElement.scrollWidth > window.innerWidth`);
       assert(!ov, `Mobile horizontal overflow on ${mobilePage}`);
+      if (mobilePage === "admin-orders.html") await capturePng("10-admin-orders-mobile.png");
+      if (mobilePage === `receipt.html?order_id=${studentOrderId}`) await capturePng("11-student-receipt-mobile.png");
     }
 
     assert(pageErrors.length === 0, `Uncaught page exceptions: ${pageErrors.join(" | ")}`);

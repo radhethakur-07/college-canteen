@@ -260,3 +260,64 @@ export function generateIdempotencyKey() {
   }
   return `ord-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
+
+/**
+ * Attaches accessible show/hide toggling to password field eye buttons.
+ */
+export function wirePasswordToggles(root = document) {
+  root.querySelectorAll(".password-toggle-btn").forEach((btn) => {
+    if (btn.dataset.bound === "true") return;
+    btn.dataset.bound = "true";
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-target");
+      const input = targetId ? document.getElementById(targetId) : null;
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+      btn.setAttribute("aria-pressed", String(show));
+    });
+  });
+}
+
+/**
+ * Binds an optional set/change password form inside customer profile modals.
+ */
+export function bindProfilePasswordForm(onSavePassword) {
+  const form = document.getElementById("profile-password-form");
+  const pwInput = document.getElementById("profile-new-password");
+  const confirmInput = document.getElementById("profile-confirm-password");
+  const saveBtn = document.getElementById("save-password-btn");
+  if (!form || !pwInput || !confirmInput || !saveBtn) return;
+
+  wirePasswordToggles(form);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    clearFormErrors(form);
+
+    const password = String(pwInput.value || "");
+    const confirm = String(confirmInput.value || "");
+    if (password.length < 8) {
+      setFieldError(pwInput, "Password must be at least 8 characters.");
+      pwInput.focus();
+      return;
+    }
+    if (password !== confirm) {
+      setFieldError(confirmInput, "Passwords do not match.");
+      confirmInput.focus();
+      return;
+    }
+
+    saveBtn.disabled = true;
+    try {
+      await onSavePassword(password);
+      form.reset();
+      showToast("Password Saved", "You can now sign in with Email & Password.", "success");
+    } catch (err) {
+      showToast("Password Update Failed", err.message || "Could not update password.", "error");
+    } finally {
+      saveBtn.disabled = false;
+    }
+  });
+}

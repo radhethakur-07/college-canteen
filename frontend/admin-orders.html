@@ -69,9 +69,9 @@
 
       <div class="admin-toolbar">
         <div class="admin-toolbar-filters">
-          <div style="flex: 1; min-width: 240px;">
+          <div class="admin-search-field">
             <label class="sr-only" for="orders-search-input">Search orders</label>
-            <input id="orders-search-input" class="input" type="search" placeholder="Search token C102, customer, roll no, teacher ID…">
+            <input id="orders-search-input" class="input" type="search" placeholder="Search token C102, name, roll/ID…">
           </div>
           <div>
             <label class="sr-only" for="orders-type-filter">Filter fulfillment type</label>
@@ -106,24 +106,7 @@
         </div>
       </div>
 
-      <div class="surface-card table-card">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Token &amp; ID</th>
-                <th>Customer</th>
-                <th>Items</th>
-                <th class="table-num">Total</th>
-                <th>Payment</th>
-                <th>Status &amp; Timer</th>
-                <th>Workflow Actions</th>
-              </tr>
-            </thead>
-            <tbody id="admin-orders-tbody"></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="admin-orders-list" class="admin-orders-queue" aria-live="polite"></div>
 
       <div id="orders-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
         <div class="empty-icon-wrap">
@@ -164,43 +147,62 @@
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
-  <template id="tpl-admin-order-row">
-    <tr>
-      <td>
-        <span class="token-pill" data-slot="token">C102</span>
-        <div class="mono" style="font-size: 0.74rem; color: var(--text-muted); margin-top: 4px;" data-slot="order-id">ID</div>
-        <div style="font-size: 0.76rem; color: var(--text-muted);" data-slot="placed-at">Time</div>
-      </td>
-      <td>
-        <strong data-slot="customer-name">Name</strong>
-        <div style="font-size: 0.8rem; color: var(--text-secondary);" data-slot="customer-meta">Student &bull; Roll</div>
-        <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="customer-phone">Phone</div>
-        <div style="font-size: 0.8rem; color: var(--accent-hover); font-weight: 600;" data-slot="delivery-loc" hidden>Location</div>
-      </td>
-      <td style="max-width: 240px;">
-        <div style="font-size: 0.88rem;" data-slot="items-list">Items</div>
-        <div style="font-size: 0.78rem; color: var(--text-muted);" data-slot="notes" hidden>Note</div>
-      </td>
-      <td class="table-num" style="font-weight: 700;" data-slot="total">₹0.00</td>
-      <td>
-        <div><span class="badge" data-slot="payment-status">Pending</span></div>
-        <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;" data-slot="payment-method">COD</div>
-        <div class="mono" style="font-size: 0.74rem; color: var(--text-muted);" data-slot="txn-id"></div>
-      </td>
-      <td>
-        <div><span class="badge" data-slot="order-status">Placed</span></div>
-        <div class="mono" style="font-size: 0.82rem; font-weight: 600; margin-top: 4px;" data-slot="countdown" hidden>20:00</div>
-      </td>
-      <td>
-        <div class="admin-actions-cell" data-slot="actions">
-          <button type="button" class="btn btn-secondary btn-sm" data-action="preparing">Preparing</button>
-          <button type="button" class="btn btn-pine btn-sm" data-action="ready-or-out">Ready</button>
-          <button type="button" class="btn btn-primary btn-sm" data-action="complete">Collected</button>
-          <button type="button" class="btn btn-secondary btn-sm" data-action="mark-paid" hidden>Mark COD Paid</button>
-          <button type="button" class="btn btn-danger btn-sm" data-action="cancel">Cancel</button>
+  <template id="tpl-admin-order-card">
+    <article class="surface-card admin-order-card">
+      <header class="order-card-head">
+        <div class="order-card-head-left">
+          <span class="token-pill" data-slot="token">C102</span>
+          <span class="badge badge-neutral" data-slot="order-type-badge">Student Pickup</span>
+          <div class="order-card-ref">
+            <span class="order-card-time" data-slot="placed-at">Time</span>
+            <span class="mono order-card-id" data-slot="order-id">ID</span>
+          </div>
         </div>
-      </td>
-    </tr>
+        <div class="order-card-head-right">
+          <span class="badge" data-slot="order-status">Placed</span>
+          <span class="order-timer-chip" data-slot="countdown" hidden>Timer: 20:00</span>
+        </div>
+      </header>
+
+      <div class="order-card-body">
+        <div class="order-card-col">
+          <span class="order-col-label">Customer</span>
+          <div class="order-customer-name" data-slot="customer-name">Name</div>
+          <div class="order-customer-meta" data-slot="customer-meta">Student &bull; Roll</div>
+          <div class="order-customer-meta" data-slot="customer-phone">Phone</div>
+          <div class="order-delivery-pill" data-slot="delivery-loc" hidden>Location</div>
+        </div>
+
+        <div class="order-card-col">
+          <span class="order-col-label">Ordered Items</span>
+          <div class="order-items-text" data-slot="items-list">Items</div>
+          <div class="order-notes-pill" data-slot="notes" hidden>Note</div>
+        </div>
+
+        <div class="order-payment-box">
+          <strong class="order-total-amount" data-slot="total">₹0.00</strong>
+          <span class="badge" data-slot="payment-status">Pending</span>
+          <div class="order-payment-meta">
+            <span data-slot="payment-method">COD</span>
+            <span class="mono" style="display: block;" data-slot="txn-id"></span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="order-card-actions" data-slot="actions-footer">
+        <div class="order-workflow-zone" data-slot="workflow-zone">
+          <span class="order-zone-label">Order Stage:</span>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="preparing">1. Preparing</button>
+          <button type="button" class="btn btn-pine btn-sm" data-action="ready-or-out">2. Ready</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="complete">3. Collected</button>
+        </div>
+
+        <div class="order-utility-zone" data-slot="utility-zone">
+          <button type="button" class="btn btn-cod-collect btn-sm" data-action="mark-paid" hidden>Collect Cash (COD)</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="cancel">Cancel Order</button>
+        </div>
+      </footer>
+    </article>
   </template>
 
   <template id="tpl-audit-row">

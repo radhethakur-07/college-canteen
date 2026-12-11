@@ -267,12 +267,13 @@ async function initFoodDetailsPage() {
 
   const { user, profile } = auth;
   const dashUrl = getDashboardUrlForRole(profile.role);
-  ["portal-brand-link", "nav-menu-link", "back-to-menu-link", "error-back-link"].forEach((id) => {
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "bottom-menu-link", "back-to-menu-link", "error-back-link"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = dashUrl;
   });
 
   document.getElementById("logout-btn")?.addEventListener("click", logoutCurrentUser);
+  document.getElementById("mobile-logout-btn")?.addEventListener("click", logoutCurrentUser);
   await loadAndSyncCart(user.id);
 
   const params = new URLSearchParams(window.location.search);

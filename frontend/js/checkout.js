@@ -35,7 +35,7 @@ async function initCheckoutPage() {
   const { user, profile } = auth;
   const menuUrl = getDashboardUrlForRole(profile.role);
 
-  ["portal-brand-link", "nav-menu-link", "checkout-menu-link"].forEach((id) => {
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "checkout-menu-link"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = menuUrl;
   });
@@ -89,10 +89,13 @@ async function initCheckoutPage() {
   const codDesc = document.getElementById("cod-option-desc");
 
   if (isTeacher) {
-    studentBox.hidden = true;
+    studentBox?.remove();
     teacherBox.hidden = false;
-    if (deliveryInput && profile.delivery_location) {
-      deliveryInput.value = profile.delivery_location;
+    if (deliveryInput) {
+      deliveryInput.required = true;
+      if (profile.delivery_location) {
+        deliveryInput.value = profile.delivery_location;
+      }
     }
     codTitle.textContent = "Cash on Delivery (COD)";
     codDesc.textContent =
@@ -107,8 +110,8 @@ async function initCheckoutPage() {
       });
     });
   } else {
+    teacherBox?.remove();
     studentBox.hidden = false;
-    teacherBox.hidden = true;
     codTitle.textContent = "Cash at Counter";
     codDesc.textContent =
       "Place your order now and receive your token. Pay cash when collecting at the canteen counter.";

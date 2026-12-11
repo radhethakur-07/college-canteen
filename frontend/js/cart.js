@@ -46,10 +46,13 @@ export function calculateCartSubtotal(items) {
 }
 
 export function updateHeaderCartBadge(itemsOrCount) {
-  const badge = document.getElementById("header-cart-count");
-  if (!badge) return;
   const count = Array.isArray(itemsOrCount) ? getCartTotalQuantity(itemsOrCount) : Number(itemsOrCount || 0);
-  badge.textContent = String(count);
+  const badge = document.getElementById("header-cart-count");
+  if (badge) badge.textContent = String(count);
+  document.querySelectorAll("[data-cart-badge]").forEach((el) => {
+    el.textContent = String(count);
+    el.hidden = count <= 0;
+  });
 }
 
 /**

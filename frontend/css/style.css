@@ -112,6 +112,11 @@ body {
   font-size: 1rem;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 main {
@@ -249,7 +254,8 @@ a {
   top: 0;
   z-index: 50;
   height: var(--nav-height);
-  background-color: var(--bg-surface);
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-hairline);
 }
 
@@ -386,9 +392,120 @@ a {
 }
 
 @media (max-width: 540px) {
+  .site-header {
+    height: 64px;
+  }
+
+  .header-inner {
+    gap: var(--space-2);
+  }
+
   .brand-subtitle,
   .header-actions .header-signin-btn {
     display: none;
+  }
+
+  .header-actions {
+    gap: var(--space-2);
+  }
+
+  .cart-nav-btn {
+    padding: 0 var(--space-3);
+    min-height: 40px;
+  }
+
+  #logout-btn span {
+    display: none;
+  }
+
+  #logout-btn {
+    width: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0;
+  }
+}
+
+/* Sticky Mobile Bottom Navigation Bar (Customer Portals) */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body.has-bottom-nav {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-bottom-nav .toast-region {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    right: var(--space-3);
+    left: var(--space-3);
+    max-width: none;
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2px;
+    background-color: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border-hairline);
+    box-shadow: 0 -6px 20px rgba(17, 42, 36, 0.08);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    padding: 4px 6px;
+    border-radius: var(--radius-md);
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  .mobile-bottom-link[aria-current="page"] {
+    color: var(--brand-pine);
+    background-color: var(--brand-pine-soft);
+  }
+
+  .mobile-bottom-link svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .mobile-bottom-badge {
+    position: absolute;
+    top: 4px;
+    right: calc(50% - 20px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -599,6 +716,57 @@ a {
 
 .field-error:empty {
   display: none;
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrap .input {
+  padding-right: 46px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.password-toggle-btn:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.profile-security-section {
+  padding: var(--space-5) var(--space-6);
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.profile-security-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.profile-security-desc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: var(--space-4);
 }
 
 /* --------------------------------------------------------------------------
@@ -886,6 +1054,21 @@ dialog.app-dialog::backdrop {
 .dialog-body {
   padding: var(--space-5) var(--space-6);
   color: var(--text-secondary);
+}
+
+@media (max-width: 540px) {
+  dialog.app-dialog {
+    width: calc(100vw - 20px);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
+
+  .dialog-header,
+  .dialog-body,
+  .dialog-footer,
+  .profile-security-section {
+    padding-inline: var(--space-4);
+  }
 }
 
 .dialog-footer {

@@ -29,7 +29,7 @@ async function initAdminOrdersPage() {
   if (!auth) return;
 
   const supabase = getSupabaseClient();
-  const tbody = document.getElementById("admin-orders-tbody");
+  const ordersListEl = document.getElementById("admin-orders-list");
   const emptyState = document.getElementById("orders-empty-state");
   const auditListEl = document.getElementById("audit-log-list");
 
@@ -129,7 +129,7 @@ async function initAdminOrdersPage() {
     });
 
     if (filtered.length === 0) {
-      tbody.replaceChildren();
+      ordersListEl.replaceChildren();
       emptyState.hidden = false;
       return;
     }
@@ -138,55 +138,61 @@ async function initAdminOrdersPage() {
     const frag = document.createDocumentFragment();
 
     for (const order of filtered) {
-      const row = cloneTemplate("tpl-admin-order-row");
+      const card = cloneTemplate("tpl-admin-order-card");
       const cust = order.profiles || {};
       const isDelivery = order.order_type === "DELIVERY";
       const stMeta = getOrderStatusMeta(order.order_status);
       const payMeta = getPaymentStatusMeta(order.payment_status);
 
-      row.querySelector("[data-slot='token']").textContent = order.token_number || "—";
-      row.querySelector("[data-slot='order-id']").textContent = `ID: ${order.id.slice(0, 8)}…`;
-      row.querySelector("[data-slot='placed-at']").textContent = formatDateTime(
+      card.querySelector("[data-slot='token']").textContent = order.token_number || "PENDING";
+      const typeBadge = card.querySelector("[data-slot='order-type-badge']");
+      if (typeBadge) {
+        typeBadge.textContent = isDelivery ? "Faculty Delivery" : "Student Pickup";
+        typeBadge.className = isDelivery ? "badge badge-accent" : "badge badge-info";
+      }
+
+      card.querySelector("[data-slot='order-id']").textContent = `Order #${order.id.slice(0, 8).toUpperCase()}`;
+      card.querySelector("[data-slot='placed-at']").textContent = formatDateTime(
         order.placed_at || order.created_at
       );
 
-      row.querySelector("[data-slot='customer-name']").textContent = cust.full_name || "Customer";
-      row.querySelector("[data-slot='customer-meta']").textContent =
+      card.querySelector("[data-slot='customer-name']").textContent = cust.full_name || "Customer";
+      card.querySelector("[data-slot='customer-meta']").textContent =
         cust.role === "teacher"
           ? `Teacher \u2022 ${cust.teacher_id || "-"}`
           : `Student \u2022 ${cust.roll_number || "-"}`;
-      row.querySelector("[data-slot='customer-phone']").textContent = cust.phone || "—";
+      card.querySelector("[data-slot='customer-phone']").textContent = cust.phone || "N/A";
 
-      const locEl = row.querySelector("[data-slot='delivery-loc']");
+      const locEl = card.querySelector("[data-slot='delivery-loc']");
       if (isDelivery && order.delivery_location) {
         locEl.textContent = `Deliver to: ${order.delivery_location}`;
         locEl.hidden = false;
       }
 
-      row.querySelector("[data-slot='items-list']").textContent = (order.order_items || [])
+      card.querySelector("[data-slot='items-list']").textContent = (order.order_items || [])
         .map((i) => `${i.food_name_snapshot} x${i.quantity}`)
         .join(", ");
 
-      const notesEl = row.querySelector("[data-slot='notes']");
+      const notesEl = card.querySelector("[data-slot='notes']");
       if (order.special_instructions) {
-        notesEl.textContent = `Note: ${order.special_instructions}`;
+        notesEl.textContent = `Kitchen Note: ${order.special_instructions}`;
         notesEl.hidden = false;
       }
 
-      row.querySelector("[data-slot='total']").textContent = formatCurrency(order.total_amount);
+      card.querySelector("[data-slot='total']").textContent = formatCurrency(order.total_amount);
 
-      const payBadge = row.querySelector("[data-slot='payment-status']");
+      const payBadge = card.querySelector("[data-slot='payment-status']");
       payBadge.textContent = payMeta.label;
-      payBadge.classList.add(payMeta.badge);
-      row.querySelector("[data-slot='payment-method']").textContent =
-        order.payment_method === "RAZORPAY" ? "Razorpay" : isDelivery ? "COD" : "Cash at Counter";
-      row.querySelector("[data-slot='txn-id']").textContent = order.transaction_id || "";
+      payBadge.className = `badge ${payMeta.badge}`;
+      card.querySelector("[data-slot='payment-method']").textContent =
+        order.payment_method === "RAZORPAY" ? "Razorpay Online" : isDelivery ? "Cash on Delivery" : "Cash at Counter";
+      card.querySelector("[data-slot='txn-id']").textContent = order.transaction_id || "";
 
-      const statusBadge = row.querySelector("[data-slot='order-status']");
+      const statusBadge = card.querySelector("[data-slot='order-status']");
       statusBadge.textContent = stMeta.label;
-      statusBadge.classList.add(stMeta.badge);
+      statusBadge.className = `badge ${stMeta.badge}`;
 
-      const countdownEl = row.querySelector("[data-slot='countdown']");
+      const countdownEl = card.querySelector("[data-slot='countdown']");
       if (isDelivery) {
         countdownEl.hidden = false;
         countdownEl.dataset.orderId = order.id;
@@ -195,48 +201,57 @@ async function initAdminOrdersPage() {
         updateSingleCountdownEl(countdownEl, order);
       }
 
-      // Action Buttons
-      const prepBtn = row.querySelector("[data-action='preparing']");
-      const readyBtn = row.querySelector("[data-action='ready-or-out']");
-      const completeBtn = row.querySelector("[data-action='complete']");
-      const markPaidBtn = row.querySelector("[data-action='mark-paid']");
-      const cancelBtn = row.querySelector("[data-action='cancel']");
+      // Organized 2-Zone Actions
+      const workflowZone = card.querySelector("[data-slot='workflow-zone']");
+      const utilityZone = card.querySelector("[data-slot='utility-zone']");
+      const footerEl = card.querySelector("[data-slot='actions-footer']");
+      const prepBtn = card.querySelector("[data-action='preparing']");
+      const readyBtn = card.querySelector("[data-action='ready-or-out']");
+      const completeBtn = card.querySelector("[data-action='complete']");
+      const markPaidBtn = card.querySelector("[data-action='mark-paid']");
+      const cancelBtn = card.querySelector("[data-action='cancel']");
 
       const isTerminal = ["COLLECTED", "DELIVERED", "CANCELLED"].includes(order.order_status);
+      const nextReadyStatus = isDelivery ? "OUT_FOR_DELIVERY" : "READY_FOR_PICKUP";
+      const finalStatus = isDelivery ? "DELIVERED" : "COLLECTED";
 
-      readyBtn.textContent = isDelivery ? "Out for Delivery" : "Ready for Pickup";
-      completeBtn.textContent = isDelivery ? "Mark Delivered" : "Mark Collected";
+      readyBtn.textContent = isDelivery ? "2. Out for Delivery" : "2. Ready for Pickup";
+      completeBtn.textContent = isDelivery ? "3. Mark Delivered" : "3. Mark Collected";
 
       if (isTerminal) {
-        prepBtn.hidden = true;
-        readyBtn.hidden = true;
-        completeBtn.hidden = true;
+        if (workflowZone) workflowZone.hidden = true;
         cancelBtn.hidden = true;
       } else {
-        prepBtn.disabled = order.order_status === "PREPARING";
+        const passedPreparing = ["PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY"].includes(order.order_status);
+        const passedReady = order.order_status === nextReadyStatus;
+
+        if (passedPreparing) {
+          prepBtn.classList.add("btn-stage-done");
+          prepBtn.disabled = true;
+        }
+        if (passedReady) {
+          readyBtn.classList.add("btn-stage-done");
+          readyBtn.disabled = true;
+        }
+
         prepBtn.addEventListener("click", () => runOrderStatusAction(order, "PREPARING"));
-
-        const nextReadyStatus = isDelivery ? "OUT_FOR_DELIVERY" : "READY_FOR_PICKUP";
-        readyBtn.disabled = order.order_status === nextReadyStatus;
         readyBtn.addEventListener("click", () => runOrderStatusAction(order, nextReadyStatus));
-
-        const finalStatus = isDelivery ? "DELIVERED" : "COLLECTED";
         completeBtn.addEventListener("click", () => runOrderStatusAction(order, finalStatus));
-
         cancelBtn.addEventListener("click", () => runOrderStatusAction(order, "CANCELLED"));
       }
 
-      if (
+      const showCodCollect =
         order.payment_method === "COD" &&
         order.payment_status === "PENDING" &&
-        order.order_status !== "CANCELLED"
-      ) {
+        order.order_status !== "CANCELLED";
+
+      if (showCodCollect) {
         markPaidBtn.hidden = false;
         markPaidBtn.addEventListener("click", async () => {
           const ok = await confirmAction({
             title: `Confirm Cash Received (${formatCurrency(order.total_amount)})?`,
             message: `Mark Token ${order.token_number} as PAID in cash?`,
-            confirmLabel: "Mark Paid",
+            confirmLabel: "Collect Cash",
           });
           if (!ok) return;
           markPaidBtn.disabled = true;
@@ -257,9 +272,14 @@ async function initAdminOrdersPage() {
         });
       }
 
-      frag.appendChild(row);
+      if (isTerminal && !showCodCollect && footerEl) {
+        if (utilityZone) utilityZone.hidden = true;
+        footerEl.hidden = true;
+      }
+
+      frag.appendChild(card);
     }
-    tbody.replaceChildren(frag);
+    ordersListEl.replaceChildren(frag);
   }
 
   function updateSingleCountdownEl(el, order) {
@@ -288,7 +308,7 @@ async function initAdminOrdersPage() {
 
   // Live 1s ticker for all visible Teacher Delivery countdowns
   window.setInterval(() => {
-    tbody.querySelectorAll("[data-slot='countdown'][data-order-id]").forEach((el) => {
+    ordersListEl.querySelectorAll("[data-slot='countdown'][data-order-id]").forEach((el) => {
       const order = orders.find((o) => o.id === el.dataset.orderId);
       if (order) updateSingleCountdownEl(el, order);
     });

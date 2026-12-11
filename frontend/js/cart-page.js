@@ -25,7 +25,7 @@ async function initCartPage() {
   const { user, profile } = auth;
   const menuUrl = getDashboardUrlForRole(profile.role);
 
-  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "continue-shopping-link", "empty-browse-link"].forEach(
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "bottom-menu-link", "continue-shopping-link", "empty-browse-link"].forEach(
     (id) => {
       const el = document.getElementById(id);
       if (el) el.href = menuUrl;

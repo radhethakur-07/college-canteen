@@ -44,12 +44,13 @@ async function initOrderTrackingPage() {
   const { user, profile } = auth;
   const menuUrl = getDashboardUrlForRole(profile.role);
 
-  ["portal-brand-link", "nav-menu-link", "tracking-browse-btn"].forEach((id) => {
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "bottom-menu-link", "tracking-browse-btn"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = menuUrl;
   });
 
   document.getElementById("logout-btn")?.addEventListener("click", logoutCurrentUser);
+  document.getElementById("mobile-logout-btn")?.addEventListener("click", logoutCurrentUser);
   await loadAndSyncCart(user.id);
 
   const loadingEl = document.getElementById("tracking-loading");

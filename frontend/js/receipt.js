@@ -28,7 +28,7 @@ async function initReceiptPage() {
   const { user, profile } = auth;
   const dashUrl = getDashboardUrlForRole(profile.role);
 
-  ["portal-brand-link", "nav-menu-link", "dashboard-return-btn"].forEach((id) => {
+  ["portal-brand-link", "nav-menu-link", "mobile-menu-link", "bottom-menu-link", "dashboard-return-btn"].forEach((id) => {
     const el = document.getElementById(id);
     if (el) el.href = dashUrl;
   });
@@ -82,18 +82,30 @@ async function initReceiptPage() {
     document.getElementById("receipt-canteen-name").textContent = APP_CONFIG.CANTEEN_NAME;
     document.getElementById("receipt-order-id").textContent = `Order ID: ${order.id}`;
     document.getElementById("receipt-token-number").textContent = order.token_number || "PENDING";
-    document.getElementById("receipt-customer-name").textContent = ownerProfile.full_name || "—";
+    document.getElementById("receipt-customer-name").textContent = ownerProfile.full_name || "N/A";
     document.getElementById("receipt-user-role").textContent =
       ownerProfile.role === "teacher" ? "Teacher" : ownerProfile.role === "admin" ? "Admin" : "Student";
+
+    const headerBand = document.getElementById("receipt-header-band");
+    if (headerBand) {
+      headerBand.classList.toggle("receipt-header-band--teacher", isDelivery);
+    }
+
+    const footerHint = document.getElementById("receipt-footer-hint");
+    if (footerHint) {
+      footerHint.textContent = isDelivery
+        ? "Faculty Delivery Window: 20 Minutes"
+        : "Present Token at Canteen Counter";
+    }
 
     const idLabelEl = document.getElementById("receipt-id-label");
     const idValEl = document.getElementById("receipt-id-value");
     if (ownerProfile.role === "teacher") {
       idLabelEl.textContent = "Teacher ID";
-      idValEl.textContent = ownerProfile.teacher_id || "—";
+      idValEl.textContent = ownerProfile.teacher_id || "N/A";
     } else {
       idLabelEl.textContent = "Student Roll Number";
-      idValEl.textContent = ownerProfile.roll_number || "—";
+      idValEl.textContent = ownerProfile.roll_number || "N/A";
     }
 
     const placedTimestamp = order.placed_at || order.created_at;
@@ -116,7 +128,7 @@ async function initReceiptPage() {
     payBadge.textContent = paymentStatusMeta.label;
 
     document.getElementById("receipt-transaction-id").textContent =
-      order.transaction_id || (order.payment_method === "COD" ? "Pay in Cash" : "—");
+      order.transaction_id || (order.payment_method === "COD" ? "Pay in Cash" : "N/A");
 
     const deliveryRow = document.getElementById("receipt-delivery-row");
     const deliveryLocEl = document.getElementById("receipt-delivery-location");
@@ -127,11 +139,13 @@ async function initReceiptPage() {
       deliveryRow.hidden = true;
     }
 
-    // Track Link
-    const trackLink = document.getElementById("track-order-link");
-    if (trackLink) {
-      trackLink.href = `order-tracking.html?order_id=${encodeURIComponent(order.id)}`;
-    }
+    // Track Links
+    ["track-order-link", "mobile-track-link", "bottom-track-link"].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) {
+        link.href = `order-tracking.html?order_id=${encodeURIComponent(order.id)}`;
+      }
+    });
 
     // Fulfillment Banner & Server-Timestamped Teacher 20-Min Countdown
     const noticeBox = document.getElementById("fulfillment-notice-box");

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Register — CampusBite College Canteen</title>
-  <meta name="description" content="Register as a Student or Teacher with Brevo email OTP verification to pre-order canteen meals.">
+  <meta name="description" content="Register as a Student or Teacher with mandatory Brevo email OTP verification and password setup.">
   <meta name="theme-color" content="#112A24">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -29,7 +29,7 @@
       </nav>
 
       <div class="header-actions">
-        <a class="btn btn-secondary btn-sm" href="login.html">Existing Member? Sign In</a>
+        <a class="btn btn-secondary btn-sm" href="login.html">Sign In</a>
       </div>
     </div>
   </header>
@@ -39,17 +39,17 @@
       <div id="config-warning-banner" class="alert-banner alert-warning" style="margin-bottom: var(--space-5);" role="status" hidden>
         <i data-lucide="alert-triangle" aria-hidden="true"></i>
         <div>
-          <strong>Supabase configuration pending:</strong> Configure <code>js/config.js</code> and Edge Functions to enable Brevo email OTP registration.
+          <strong>Configuration pending:</strong> Update <code>frontend/js/config.js</code> with your Supabase &amp; Render backend URLs.
         </div>
       </div>
 
       <div class="auth-layout">
         <aside class="auth-aside">
           <div>
-            <span class="badge badge-accent" style="margin-bottom: var(--space-4);">Verified Campus Onboarding</span>
-            <h1 style="font-size: 2rem; margin-bottom: var(--space-3);">Create your account</h1>
+            <span class="badge badge-accent" style="margin-bottom: var(--space-3);">Verified Campus Onboarding</span>
+            <h1 style="font-size: clamp(1.6rem, 2.4vw, 2rem); margin-bottom: var(--space-3);">Create your account</h1>
             <p class="auth-aside-muted">
-              Only Students and Teachers can register publicly. Roles are locked on the server after OTP verification.
+              Verify your email once via 6-digit OTP during registration, set your password, and enjoy instant login every time after.
             </p>
           </div>
 
@@ -58,7 +58,7 @@
               <span class="auth-step-num" id="step-badge-1">1</span>
               <div>
                 <strong>Select role &amp; verify email</strong>
-                <p class="auth-aside-muted">Receive a 6-digit OTP via Brevo API (valid 5 minutes).</p>
+                <p class="auth-aside-muted">Mandatory 6-digit OTP via Brevo API (valid 5 minutes).</p>
               </div>
             </li>
             <li class="auth-step-item">
@@ -71,14 +71,14 @@
             <li class="auth-step-item">
               <span class="auth-step-num" id="step-badge-3">3</span>
               <div>
-                <strong>Complete campus profile</strong>
-                <p class="auth-aside-muted">Save your unique Roll Number or Teacher ID and launch your dashboard.</p>
+                <strong>Complete profile &amp; password</strong>
+                <p class="auth-aside-muted">Save your Roll No or Teacher ID and set a password for future logins.</p>
               </div>
             </li>
           </ol>
 
           <div class="auth-aside-muted" style="font-size: 0.85rem;">
-            Already registered? <a href="login.html" style="color: #ffffff; text-decoration: underline;">Sign in directly with email OTP</a>.
+            Already registered? <a href="login.html" style="color: #ffffff; text-decoration: underline;">Sign in with password or OTP</a>.
           </div>
         </aside>
 
@@ -137,13 +137,13 @@
                 placeholder="student@college.edu…"
                 required
               >
-              <span class="field-hint">A 6-digit verification code will be sent via Brevo.</span>
+              <span class="field-hint">Mandatory 6-digit email OTP verification via Brevo.</span>
               <span class="field-error" id="register-email-error"></span>
             </div>
 
             <button id="send-register-otp-btn" class="btn btn-primary btn-full" type="submit">
               <i data-lucide="send" aria-hidden="true"></i>
-              <span>Send OTP to Email</span>
+              <span>Send Verification OTP</span>
             </button>
           </form>
 
@@ -188,12 +188,12 @@
             </button>
           </form>
 
-          <!-- Step 3: Profile Completion Form (Shown ONLY after server OTP verification) -->
+          <!-- Step 3: Profile & Password Completion Form -->
           <form id="profile-completion-form" class="auth-form" novalidate hidden>
             <div class="alert-banner alert-success">
               <i data-lucide="check-circle-2" aria-hidden="true"></i>
               <div>
-                Email verified! Complete your <strong id="verified-role-label">Student</strong> details below.
+                Email verified! Complete your <strong id="verified-role-label">Student</strong> details and password below.
               </div>
             </div>
 
@@ -218,6 +218,63 @@
             <div class="field">
               <label class="field-label" for="profile-verified-email">Verified Email Address</label>
               <input id="profile-verified-email" class="input" type="email" readonly disabled>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label class="field-label" for="profile-password">
+                  Create Password <span class="field-required">*</span>
+                </label>
+                <div class="password-input-wrap">
+                  <input
+                    id="profile-password"
+                    name="password"
+                    class="input"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    placeholder="Minimum 8 characters…"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="profile-password"
+                    aria-label="Show password"
+                  >
+                    <i data-lucide="eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <span class="field-hint">Use this password for instant login next time.</span>
+                <span class="field-error"></span>
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="profile-confirm-password">
+                  Confirm Password <span class="field-required">*</span>
+                </label>
+                <div class="password-input-wrap">
+                  <input
+                    id="profile-confirm-password"
+                    name="confirm_password"
+                    class="input"
+                    type="password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    placeholder="Re-enter password…"
+                    required
+                  >
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    data-toggle-password="profile-confirm-password"
+                    aria-label="Show confirm password"
+                  >
+                    <i data-lucide="eye" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <span class="field-error"></span>
+              </div>
             </div>
 
             <!-- Student Specific Fields -->
@@ -292,7 +349,7 @@
 
             <button id="complete-profile-btn" class="btn btn-primary btn-full" type="submit">
               <i data-lucide="check" aria-hidden="true"></i>
-              <span>Save Profile &amp; Go to Dashboard</span>
+              <span>Create Account &amp; Go to Dashboard</span>
             </button>
           </form>
 

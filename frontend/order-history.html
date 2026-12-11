@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/tracking.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body>
+<body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -77,7 +77,7 @@
           <button type="button" class="filter-tab" data-filter="cancelled" aria-pressed="false">Cancelled</button>
         </div>
 
-        <div class="search-input-wrap" style="min-width: 260px;">
+        <div class="search-input-wrap history-search-wrap">
           <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
           <label class="sr-only" for="history-search-input">Search orders by token or item</label>
           <input id="history-search-input" class="input" type="search" placeholder="Search token C102, dish…">
@@ -97,6 +97,26 @@
     </div>
   </main>
 
+  <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a id="bottom-menu-link" class="mobile-bottom-link" href="student-dashboard.html">
+      <i data-lucide="utensils" aria-hidden="true"></i>
+      <span>Menu</span>
+    </a>
+    <a class="mobile-bottom-link" href="cart.html">
+      <i data-lucide="shopping-bag" aria-hidden="true"></i>
+      <span class="mobile-bottom-badge" data-cart-badge hidden>0</span>
+      <span>Cart</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-tracking.html">
+      <i data-lucide="radar" aria-hidden="true"></i>
+      <span>Track</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-history.html" aria-current="page">
+      <i data-lucide="receipt" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+  </nav>
+
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <template id="tpl-history-order">
@@ -104,28 +124,29 @@
       <div class="history-order-top">
         <div class="history-order-meta">
           <span class="token-pill" data-slot="token">C102</span>
-          <div>
-            <div style="font-weight: 600;" data-slot="date">10 Dec 2026</div>
-            <div class="mono" style="font-size: 0.78rem; color: var(--text-muted);" data-slot="order-id">Order ID</div>
+          <div class="history-order-idblock">
+            <div class="history-order-date" data-slot="date">10 Dec 2026</div>
+            <div class="mono history-order-uuid" data-slot="order-id">Order ID</div>
           </div>
         </div>
-        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <div class="history-order-badges">
           <span class="badge" data-slot="payment-status">Paid</span>
           <span class="badge" data-slot="order-status">Delivered</span>
         </div>
       </div>
 
       <div class="history-order-body">
-        <div>
-          <div style="font-weight: 600; margin-bottom: 4px;" data-slot="items-summary">Masala Dosa x1</div>
-          <div style="font-size: 0.85rem; color: var(--text-secondary);">
-            Payment: <span data-slot="payment-method">Razorpay</span> &bull; Txn: <span class="mono" data-slot="txn-id">—</span>
+        <div class="history-items-col">
+          <div class="history-items-summary" data-slot="items-summary">Masala Dosa x1</div>
+          <div class="history-pay-meta">
+            <span>Method: <strong data-slot="payment-method">Razorpay</strong></span>
+            <span>Txn: <span class="mono" data-slot="txn-id">N/A</span></span>
           </div>
         </div>
 
-        <div>
-          <span style="display: block; font-size: 0.78rem; color: var(--text-muted);">Total Amount</span>
-          <strong class="tabular" style="font-size: 1.15rem; color: var(--brand-pine);" data-slot="total">₹0.00</strong>
+        <div class="history-total-box">
+          <span class="history-total-label">Total Amount</span>
+          <strong class="tabular history-total-amount" data-slot="total">₹0.00</strong>
         </div>
 
         <div class="history-order-actions">

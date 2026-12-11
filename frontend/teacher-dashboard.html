@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
 </head>
-<body>
+<body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -217,7 +217,61 @@
         <button id="save-profile-btn" class="btn btn-primary" type="submit">Save Changes</button>
       </div>
     </form>
+
+    <form id="profile-password-form" class="profile-security-section" novalidate>
+      <div class="profile-security-title">Account Password</div>
+      <p class="profile-security-desc">Set or change your password for direct Email &amp; Password sign-in without waiting for an OTP.</p>
+      <div class="profile-drawer-grid">
+        <div class="field">
+          <label class="field-label" for="profile-new-password">New Password</label>
+          <div class="password-input-wrap">
+            <input id="profile-new-password" name="password" class="input" type="password" minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters" required>
+            <button type="button" class="password-toggle-btn" data-target="profile-new-password" aria-label="Show password" aria-pressed="false">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="field-error"></span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="profile-confirm-password">Confirm Password</label>
+          <div class="password-input-wrap">
+            <input id="profile-confirm-password" name="confirm_password" class="input" type="password" minlength="8" autocomplete="new-password" placeholder="Re-enter password" required>
+            <button type="button" class="password-toggle-btn" data-target="profile-confirm-password" aria-label="Show password" aria-pressed="false">
+              <i data-lucide="eye" aria-hidden="true"></i>
+            </button>
+          </div>
+          <span class="field-error"></span>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: var(--space-4);">
+        <button id="save-password-btn" class="btn btn-secondary btn-sm" type="submit">Update Password</button>
+      </div>
+    </form>
   </dialog>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a class="mobile-bottom-link" href="teacher-dashboard.html" aria-current="page">
+      <i data-lucide="utensils" aria-hidden="true"></i>
+      <span>Menu</span>
+    </a>
+    <a class="mobile-bottom-link" href="cart.html">
+      <i data-lucide="shopping-bag" aria-hidden="true"></i>
+      <span class="mobile-bottom-badge" data-cart-badge hidden>0</span>
+      <span>Cart</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-tracking.html">
+      <i data-lucide="timer" aria-hidden="true"></i>
+      <span>Track</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-history.html">
+      <i data-lucide="receipt" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+    <button id="bottom-profile-btn" class="mobile-bottom-link" type="button">
+      <i data-lucide="user" aria-hidden="true"></i>
+      <span>Profile</span>
+    </button>
+  </nav>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 

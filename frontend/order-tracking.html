@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/tracking.css">
   <link rel="stylesheet" href="css/receipt.css">
 </head>
-<body>
+<body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <header class="site-header">
@@ -40,9 +40,27 @@
           <i data-lucide="log-out" aria-hidden="true"></i>
           <span>Logout</span>
         </button>
+        <button
+          id="mobile-menu-toggle"
+          class="mobile-menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          aria-label="Open navigation menu"
+        >
+          <i data-lucide="menu" aria-hidden="true"></i>
+        </button>
       </div>
     </div>
   </header>
+
+  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <a id="mobile-menu-link" class="nav-link" href="student-dashboard.html">Menu</a>
+    <a class="nav-link" href="cart.html">Cart</a>
+    <a class="nav-link" href="order-tracking.html" aria-current="page">Track Order</a>
+    <a class="nav-link" href="order-history.html">Order History</a>
+    <button id="mobile-logout-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;color:var(--danger);">Logout</button>
+  </nav>
 
   <main id="main-content" class="tracking-page">
     <div class="container">
@@ -140,7 +158,7 @@
         <div class="empty-icon-wrap">
           <i data-lucide="clock" aria-hidden="true"></i>
         </div>
-        <h3>No active order to track</h3>
+        <h2>No active order to track</h2>
         <p style="color: var(--text-secondary);">Place an order from the menu or select a past order from your Order History.</p>
         <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
           <a id="tracking-browse-btn" class="btn btn-primary" href="student-dashboard.html">Browse Menu</a>
@@ -149,6 +167,26 @@
       </div>
     </div>
   </main>
+
+  <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+    <a id="bottom-menu-link" class="mobile-bottom-link" href="student-dashboard.html">
+      <i data-lucide="utensils" aria-hidden="true"></i>
+      <span>Menu</span>
+    </a>
+    <a class="mobile-bottom-link" href="cart.html">
+      <i data-lucide="shopping-bag" aria-hidden="true"></i>
+      <span class="mobile-bottom-badge" data-cart-badge hidden>0</span>
+      <span>Cart</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-tracking.html" aria-current="page">
+      <i data-lucide="radar" aria-hidden="true"></i>
+      <span>Track</span>
+    </a>
+    <a class="mobile-bottom-link" href="order-history.html">
+      <i data-lucide="receipt" aria-hidden="true"></i>
+      <span>Orders</span>
+    </a>
+  </nav>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 

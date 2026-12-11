@@ -73,6 +73,20 @@ async function main() {
     });
     assert(noJwtOrderRes.status === 401, `Expected 401 without JWT on /api/create-order, got ${noJwtOrderRes.status}`);
 
+    const badLoginRes = await fetch(`${base}/api/login-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: "bad-email", password: "" }),
+    });
+    assert(badLoginRes.status === 400, `Expected 400 on invalid /api/login-password payload, got ${badLoginRes.status}`);
+
+    const noJwtSetPwRes = await fetch(`${base}/api/set-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: "Password123!" }),
+    });
+    assert(noJwtSetPwRes.status === 401, `Expected 401 without JWT on /api/set-password, got ${noJwtSetPwRes.status}`);
+
     const badWebhookRes = await fetch(`${base}/api/razorpay-webhook`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-razorpay-signature": "invalid_sig" },
@@ -80,7 +94,7 @@ async function main() {
     });
     assert(badWebhookRes.status === 401, `Expected 401 on invalid webhook signature, got ${badWebhookRes.status}`);
 
-    console.log("BACKEND EXPRESS SMOKE TESTS PASSED: /health, validation, admin-reg block, JWT guard, webhook HMAC guard.");
+    console.log("BACKEND EXPRESS SMOKE TESTS PASSED: /health, validation, login-password guard, set-password JWT guard, admin-reg block, JWT guard, webhook HMAC guard.");
   } finally {
     proc.kill();
   }
