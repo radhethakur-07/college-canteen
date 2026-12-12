@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Teacher Dashboard — CampusBite College Canteen</title>
   <meta name="description" content="Faculty canteen ordering portal with automatic campus delivery and 20-minute live tracking.">
-  <meta name="theme-color" content="#0F2033">
+  <meta name="theme-color" content="#1D211E">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
@@ -106,10 +106,6 @@
 
       <section class="welcome-banner welcome-banner--teacher" aria-label="Faculty summary">
         <div class="welcome-banner-copy">
-          <span class="welcome-kicker">
-            <i data-lucide="clock" aria-hidden="true" style="width: 14px; height: 14px;"></i>
-            <span>Priority Campus Staffroom &amp; Cabin Delivery</span>
-          </span>
           <h1 id="welcome-title">Welcome, Professor</h1>
           <div class="welcome-meta">
             <span class="welcome-pill welcome-pill--delivery">
@@ -124,7 +120,7 @@
             <i data-lucide="timer" aria-hidden="true"></i>
             <span>Live Delivery Timer</span>
           </a>
-          <a class="btn btn-primary btn-sm" href="cart.html">
+          <a class="btn btn-wine btn-sm" href="cart.html">
             <i data-lucide="shopping-bag" aria-hidden="true"></i>
             <span>Go to Cart</span>
           </a>
@@ -333,12 +329,12 @@
     <article class="surface-card food-card">
       <a class="food-card-media" data-slot="details-link" href="food-details.html">
         <img class="food-card-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300" loading="lazy">
-        <div class="food-card-badges">
-          <span class="badge badge-neutral" data-slot="category">Category</span>
-          <span class="badge" data-slot="availability">Available</span>
-        </div>
       </a>
       <div class="food-card-body">
+        <div class="food-card-eyeline">
+          <span class="food-card-cat" data-slot="category">Category</span>
+          <span class="badge" data-slot="availability">Available</span>
+        </div>
         <div class="food-card-title-row">
           <a class="food-card-title" data-slot="title-link" href="food-details.html">
             <span data-slot="name">Dish Name</span>

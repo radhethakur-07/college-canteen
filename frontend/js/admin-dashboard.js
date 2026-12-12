@@ -28,17 +28,17 @@ function renderCharts(dailyStats = [], categoryStats = []) {
           {
             label: "Revenue (INR)",
             data: dailyStats.map((d) => Number(d.revenue || 0)),
-            backgroundColor: "#112A24",
-            borderRadius: 6,
+            backgroundColor: "#233C32",
+            borderRadius: 4,
             yAxisID: "yRevenue",
           },
           {
             label: "Orders",
             data: dailyStats.map((d) => Number(d.orders_count || 0)),
             type: "line",
-            borderColor: "#C84309",
-            backgroundColor: "#C84309",
-            tension: 0.28,
+            borderColor: "#8C3F46",
+            backgroundColor: "#8C3F46",
+            tension: 0.25,
             yAxisID: "yOrders",
           },
         ],
@@ -69,7 +69,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
 
   if (catCanvas) {
     if (categoryChartInstance) categoryChartInstance.destroy();
-    const palette = ["#112A24", "#C84309", "#2A5C4E", "#0E7490", "#D97706", "#64748B"];
+    const palette = ["#233C32", "#8C3F46", "#3B6252", "#284B5C", "#8F6A2E", "#68716B"];
     categoryChartInstance = new window.Chart(catCanvas, {
       type: "doughnut",
       data: {
@@ -79,7 +79,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
             data: categoryStats.map((c) => Number(c.revenue || 0)),
             backgroundColor: palette,
             borderWidth: 2,
-            borderColor: "#FFFFFF",
+            borderColor: "#FFFEFA",
           },
         ],
       },

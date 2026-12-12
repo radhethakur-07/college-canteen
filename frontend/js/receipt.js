@@ -315,7 +315,7 @@ async function initReceiptPage() {
     const left = 48;
     let y = 52;
 
-    doc.setFillColor(17, 42, 36);
+    doc.setFillColor(35, 60, 50);
     doc.rect(0, 0, 595, 92, "F");
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
@@ -330,7 +330,7 @@ async function initReceiptPage() {
     doc.text(`TOKEN: ${currentOrder.token_number || "PENDING"}`, 547, 50, { align: "right" });
 
     y = 122;
-    doc.setTextColor(19, 32, 28);
+    doc.setTextColor(29, 33, 30);
     doc.setFontSize(11);
     const metaLines = [
       [`Customer: ${owner.full_name}`, `Role: ${owner.role.toUpperCase()}`],
@@ -356,7 +356,7 @@ async function initReceiptPage() {
     }
 
     y += 14;
-    doc.setFillColor(242, 239, 233);
+    doc.setFillColor(244, 240, 231);
     doc.rect(left, y - 14, 499, 24, "F");
     doc.setFont("helvetica", "bold");
     doc.text("Item", left + 8, y + 2);
@@ -375,7 +375,7 @@ async function initReceiptPage() {
     }
 
     y += 10;
-    doc.setDrawColor(17, 42, 36);
+    doc.setDrawColor(35, 60, 50);
     doc.line(left, y, 547, y);
     y += 22;
     doc.setFont("helvetica", "bold");

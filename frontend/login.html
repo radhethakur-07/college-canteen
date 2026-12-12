@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sign In — CampusBite College Canteen</title>
   <meta name="description" content="Sign in to your verified CampusBite student, teacher, or administrator account with email & password or one-time email OTP.">
-  <meta name="theme-color" content="#112A24">
+  <meta name="theme-color" content="#233C32">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/auth.css">
@@ -63,39 +63,38 @@
       <div class="auth-layout">
         <aside class="auth-aside">
           <div>
-            <span class="badge badge-accent" style="margin-bottom: var(--space-3);">Fast Returning Access</span>
-            <h1 style="font-size: clamp(1.6rem, 2.4vw, 2rem); margin-bottom: var(--space-3);">Sign in to CampusBite</h1>
+            <h1>Sign in to CampusBite</h1>
             <p class="auth-aside-muted">
-              Sign in instantly with your registered email and password, or choose Email OTP whenever you prefer a one-time code.
+              Sign in immediately using your registered email and password, or request a one-time Brevo Email OTP whenever needed.
             </p>
           </div>
 
           <ol class="auth-steps-list">
             <li class="auth-step-item">
-              <span class="auth-step-num">1</span>
+              <span class="auth-step-num">01</span>
               <div>
-                <strong>Instant password login</strong>
-                <p class="auth-aside-muted">No OTP needed every time you sign back in.</p>
+                <strong>Instant password access</strong>
+                <p class="auth-aside-muted">Returning members sign straight in without repeating email verification.</p>
               </div>
             </li>
             <li class="auth-step-item">
-              <span class="auth-step-num">2</span>
+              <span class="auth-step-num">02</span>
               <div>
-                <strong>Optional Brevo Email OTP</strong>
-                <p class="auth-aside-muted">Switch to the Email OTP tab anytime if you forgot your password.</p>
+                <strong>Brevo Email OTP fallback</strong>
+                <p class="auth-aside-muted">Switch to Login with OTP anytime to sign in or reset access securely.</p>
               </div>
             </li>
             <li class="auth-step-item">
-              <span class="auth-step-num">3</span>
+              <span class="auth-step-num">03</span>
               <div>
-                <strong>Role-routed dashboard</strong>
-                <p class="auth-aside-muted">Students, teachers, and admins go straight to their portals.</p>
+                <strong>Role-routed portals</strong>
+                <p class="auth-aside-muted">Students, teachers, and administrators are routed automatically by verified role.</p>
               </div>
             </li>
           </ol>
 
-          <div class="auth-aside-muted" style="font-size: 0.85rem;">
-            First time here? <a href="register.html?role=student" style="color: #ffffff; text-decoration: underline;">Student</a> or <a href="register.html?role=teacher" style="color: #ffffff; text-decoration: underline;">Teacher</a> registration requires one-time email OTP.
+          <div class="auth-aside-muted" style="font-size: 0.86rem;">
+            First time ordering? <a href="register.html?role=student" style="color: #fffefa; text-decoration: underline;">Student</a> or <a href="register.html?role=teacher" style="color: #fffefa; text-decoration: underline;">Teacher</a> registration begins with email OTP.
           </div>
         </aside>
 
@@ -107,7 +106,6 @@
             </p>
           </div>
 
-          <!-- Login Method Tabs -->
           <div class="role-switcher" role="tablist" aria-label="Sign-in method">
             <button
               id="tab-login-password"

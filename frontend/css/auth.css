@@ -10,14 +10,14 @@
 
 .auth-layout {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
   gap: var(--space-8);
   align-items: stretch;
 }
 
 @media (max-width: 920px) {
   .auth-main {
-    padding: var(--space-4) 0 var(--space-8);
+    padding: var(--space-5) 0 var(--space-8);
   }
   .auth-layout {
     grid-template-columns: 1fr;
@@ -28,13 +28,13 @@
 .auth-aside {
   background-color: var(--brand-pine);
   color: var(--text-inverse);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: var(--space-8);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--space-6);
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--brand-pine);
 }
 
 .auth-aside h1,
@@ -43,8 +43,15 @@
   color: var(--text-inverse);
 }
 
+.auth-aside h1 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.85rem, 2.7vw, 2.35rem);
+  margin-bottom: var(--space-3);
+}
+
 .auth-aside-muted {
-  color: rgba(250, 248, 244, 0.8);
+  color: rgba(255, 254, 250, 0.8);
   font-size: 0.94rem;
 }
 
@@ -54,24 +61,27 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  border-top: 1px solid rgba(255, 254, 250, 0.16);
 }
 
 .auth-step-item {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid rgba(255, 254, 250, 0.14);
 }
 
 .auth-step-num {
   width: 28px;
   height: 28px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(250, 248, 244, 0.14);
-  color: #ffffff;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 254, 250, 0.12);
+  border: 1px solid rgba(255, 254, 250, 0.22);
+  color: #fffefa;
   font-family: var(--font-mono);
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.82rem;
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,7 +94,7 @@
   flex-direction: column;
   gap: var(--space-5);
   box-shadow: var(--shadow-sm);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 
 @media (max-width: 640px) {
@@ -104,9 +114,9 @@
 .role-switcher {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding: 4px;
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-canvas);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-hairline);
 }
@@ -126,13 +136,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
 }
 
 .role-tab-btn[aria-selected="true"] {
   background-color: var(--bg-surface);
   color: var(--brand-pine);
-  border-color: var(--border-hairline);
+  border-color: var(--border-strong);
   box-shadow: var(--shadow-xs);
 }
 
@@ -158,36 +168,6 @@
   }
 }
 
-.password-input-wrap {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-
-.password-input-wrap .input {
-  padding-right: 48px;
-}
-
-.password-toggle-btn {
-  position: absolute;
-  right: 4px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.password-toggle-btn:hover {
-  color: var(--text-primary);
-  background-color: var(--bg-subtle);
-}
-
 .otp-input-group {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -201,12 +181,13 @@
   text-align: center;
   font-family: var(--font-mono);
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: 600;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+  transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 @media (max-width: 400px) {
@@ -214,7 +195,7 @@
     gap: 6px;
   }
   .otp-digit {
-    height: 46px;
+    height: 48px;
     font-size: 1.15rem;
   }
 }
@@ -222,7 +203,7 @@
 .otp-digit:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.16);
+  box-shadow: 0 0 0 3px rgba(140, 63, 70, 0.16);
 }
 
 .otp-meta-bar {

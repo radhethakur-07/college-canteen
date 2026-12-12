@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CampusBite — Order Tracking & Order History
+   CampusBite — Live Order Tracking & Order History
    ========================================================================== */
 
 .tracking-page,
@@ -9,7 +9,7 @@
 
 .tracking-grid {
   display: grid;
-  grid-template-columns: 1.25fr 0.75fr;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -34,20 +34,20 @@
   align-items: center;
   gap: var(--space-4);
   padding: var(--space-5);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   background-color: var(--brand-pine);
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .tracking-hero-banner--teacher {
-  background-color: var(--brand-navy);
+  background-color: var(--ink-deep);
 }
 
 .tracking-progress-track {
   width: 100%;
   height: 7px;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-xs);
+  background-color: rgba(255, 254, 250, 0.22);
   overflow: hidden;
   margin-top: var(--space-3);
 }
@@ -55,25 +55,25 @@
 .tracking-progress-fill {
   height: 100%;
   width: 8%;
-  border-radius: var(--radius-pill);
-  background-color: var(--accent-bright);
+  border-radius: var(--radius-xs);
+  background-color: var(--accent);
   transition: width 600ms var(--ease-out), background-color var(--duration-base) var(--ease-out);
 }
 
 .tracking-progress-fill--delivered {
   width: 100%;
-  background-color: #4ade80;
+  background-color: #6ab08d;
 }
 
 .tracking-progress-fill--delayed {
   width: 100%;
-  background-color: #f87171;
+  background-color: #d96b75;
 }
 
 .tracking-token-lg {
   font-family: var(--font-mono);
   font-size: 2.15rem;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -82,11 +82,12 @@
   align-items: center;
   gap: 8px;
   padding: 5px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background-color: var(--success-bg);
   color: var(--success);
   border: 1px solid var(--success-border);
-  font-size: 0.82rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
@@ -134,14 +135,14 @@
 }
 
 .timeline-step--done::before {
-  background-color: var(--success);
+  background-color: var(--brand-pine);
 }
 
 .timeline-marker {
   width: 36px;
   height: 36px;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-strong);
   background-color: var(--bg-surface);
   color: var(--text-muted);
   display: flex;
@@ -151,21 +152,21 @@
 }
 
 .timeline-step--done .timeline-marker {
-  background-color: var(--success);
-  border-color: var(--success);
-  color: #ffffff;
+  background-color: var(--brand-pine);
+  border-color: var(--brand-pine);
+  color: var(--text-inverse);
 }
 
 .timeline-step--active .timeline-marker {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .timeline-step--cancelled .timeline-marker {
   background-color: var(--danger);
   border-color: var(--danger);
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .timeline-content {
@@ -173,7 +174,9 @@
 }
 
 .timeline-title {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.04rem;
   color: var(--text-primary);
 }
 
@@ -184,7 +187,8 @@
 }
 
 .timeline-time {
-  font-size: 0.78rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
   color: var(--text-muted);
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
@@ -209,10 +213,11 @@
 .filter-tab {
   min-height: 40px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   background-color: var(--bg-surface);
   color: var(--text-secondary);
+  font-family: var(--font-sans);
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
@@ -221,7 +226,7 @@
 .filter-tab[aria-pressed="true"] {
   background-color: var(--brand-pine);
   border-color: var(--brand-pine);
-  color: #ffffff;
+  color: var(--text-inverse);
 }
 
 .history-search-wrap {
@@ -297,9 +302,11 @@
 }
 
 .history-items-summary {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.05rem;
   color: var(--text-primary);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .history-pay-meta {
@@ -323,8 +330,9 @@
 }
 
 .history-total-amount {
-  font-size: 1.18rem;
-  font-weight: 700;
+  font-family: var(--font-mono);
+  font-size: 1.15rem;
+  font-weight: 600;
   color: var(--brand-pine);
 }
 
@@ -361,7 +369,7 @@
     align-items: center;
     justify-content: space-between;
     padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-sm);
     background-color: var(--bg-canvas);
     border: 1px solid var(--border-hairline);
   }
@@ -412,6 +420,6 @@
     width: 100%;
     text-align: left !important;
     padding-top: var(--space-3);
-    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-top: 1px solid rgba(255, 254, 250, 0.2);
   }
 }

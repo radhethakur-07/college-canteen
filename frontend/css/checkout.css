@@ -8,7 +8,7 @@
 
 .checkout-layout {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: var(--space-6);
   align-items: start;
 }
@@ -57,8 +57,8 @@
 .checkout-section-box {
   padding: var(--space-5);
   border-radius: var(--radius-md);
-  background-color: var(--bg-subtle);
-  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-strong);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -77,22 +77,22 @@
   gap: var(--space-4);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  border: 2px solid var(--border-hairline);
+  border: 1.5px solid var(--border-hairline);
   background-color: var(--bg-surface);
   cursor: pointer;
   transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
 }
 
 .payment-option-card:has(input:checked) {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
+  border-color: var(--brand-pine);
+  background-color: var(--bg-subtle);
 }
 
 .payment-option-card input[type="radio"] {
   margin-top: 4px;
   width: 18px;
   height: 18px;
-  accent-color: var(--accent);
+  accent-color: var(--brand-pine);
   flex-shrink: 0;
 }
 
@@ -141,11 +141,12 @@
 }
 
 .preset-chip {
-  min-height: 38px;
+  min-height: 36px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background-color: var(--bg-surface);
+  font-family: var(--font-sans);
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--text-secondary);
@@ -153,6 +154,7 @@
 }
 
 .preset-chip:hover {
-  background-color: var(--bg-muted);
-  color: var(--text-primary);
+  background-color: var(--bg-sage);
+  color: var(--brand-pine);
+  border-color: var(--brand-pine);
 }
