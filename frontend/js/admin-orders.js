@@ -295,12 +295,14 @@ async function initAdminOrdersPage() {
   function updateSingleCountdownEl(el, order) {
     if (order.order_status === "DELIVERED" || order.delivered_at) {
       el.textContent = "DELIVERED";
-      el.style.color = "var(--success)";
+      el.style.color = "var(--parchment-light)";
+      el.style.backgroundColor = "var(--veg-green)";
       return;
     }
     if (order.order_status === "CANCELLED") {
       el.textContent = "CANCELLED";
-      el.style.color = "var(--danger)";
+      el.style.color = "var(--parchment-light)";
+      el.style.backgroundColor = "var(--saffron-chili)";
       return;
     }
     if (!order.estimated_delivery_at) return;
@@ -309,10 +311,12 @@ async function initAdminOrdersPage() {
     );
     if (remSec > 0) {
       el.textContent = `Timer: ${formatMmSs(remSec)}`;
-      el.style.color = "var(--brand-navy)";
+      el.style.color = "var(--turmeric-gold)";
+      el.style.backgroundColor = "var(--espresso-dark)";
     } else {
       el.textContent = "00:00 DELAYED";
-      el.style.color = "var(--danger)";
+      el.style.color = "var(--parchment-light)";
+      el.style.backgroundColor = "var(--saffron-chili)";
     }
   }
 

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Dashboard — CampusBite College Canteen</title>
+  <title>Admin Dashboard — CampusBite Saffron Kitchen</title>
   <meta name="description" content="Canteen administrator analytics overview, revenue metrics, active orders, and management suite.">
-  <meta name="theme-color" content="#1D211E">
+  <meta name="theme-color" content="#333029">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -13,193 +13,264 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="admin-dashboard.html">
-        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
-        <span>
-          CampusBite
-          <span class="brand-subtitle">Canteen Admin Console</span>
-        </span>
-      </a>
+  <div class="kitchen-shell">
+    <aside class="ledger-rail" aria-label="Admin Operations Rail">
+      <div class="ledger-rail-top">
+        <a class="rail-brand-lockup" href="admin-dashboard.html">
+          <img class="rail-brand-mark" src="assets/icons/logo.svg" width="56" height="56" alt="CampusBite Saffron Kitchen logo">
+          <span class="rail-brand-text">
+            <span class="rail-brand-wordmark">Campus<br>Bite</span>
+            <span class="rail-brand-sub">Admin Operations</span>
+          </span>
+        </a>
 
-      <div class="header-actions">
-        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
-        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
-          <i data-lucide="log-out" aria-hidden="true"></i>
-          <span>Logout</span>
-        </button>
+        <section class="rail-status-block" aria-label="Operations Console Status">
+          <div class="rail-status-head">
+            <span class="rail-status-flag">
+              <span class="rail-status-square" aria-hidden="true"></span>
+              <span>Console Online</span>
+            </span>
+            <span class="rail-status-code">ADMIN</span>
+          </div>
+          <div class="rail-status-rows">
+            <div class="rail-status-row">
+              <span>Audit Log</span>
+              <strong>IMMUTABLE</strong>
+            </div>
+            <div class="rail-status-row">
+              <span>Authorization</span>
+              <strong>SERVER ROLE</strong>
+            </div>
+          </div>
+        </section>
+
+        <div>
+          <div class="rail-nav-label">Operations Modules</div>
+          <nav class="rail-nav" aria-label="Admin Navigation">
+            <a class="rail-nav-link" href="admin-dashboard.html" aria-current="page">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                <span>Overview</span>
+              </span>
+              <span class="rail-nav-index">01</span>
+            </a>
+            <a class="rail-nav-link" href="admin-orders.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                <span>Order &amp; Payments</span>
+              </span>
+              <span class="rail-nav-index">02</span>
+            </a>
+            <a class="rail-nav-link" href="admin-menu.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+                <span>Food Catalog</span>
+              </span>
+              <span class="rail-nav-index">03</span>
+            </a>
+            <a class="rail-nav-link" href="admin-users.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Users Directory</span>
+              </span>
+              <span class="rail-nav-index">04</span>
+            </a>
+          </nav>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <div class="admin-shell">
-    <aside class="admin-sidebar" aria-label="Admin Navigation">
-      <div class="admin-nav-group">
-        <span class="admin-nav-group-label">Operations</span>
-        <nav class="admin-sidebar-nav">
-          <a class="admin-nav-link" href="admin-dashboard.html" aria-current="page">
-            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
-            <span>Overview</span>
-          </a>
-          <a class="admin-nav-link" href="admin-orders.html">
-            <i data-lucide="clipboard-list" aria-hidden="true"></i>
-            <span>Order &amp; Payments</span>
-          </a>
-          <a class="admin-nav-link" href="admin-menu.html">
-            <i data-lucide="utensils" aria-hidden="true"></i>
-            <span>Food Catalog</span>
-          </a>
-          <a class="admin-nav-link" href="admin-users.html">
-            <i data-lucide="users" aria-hidden="true"></i>
-            <span>Users Directory</span>
-          </a>
-        </nav>
+      <div class="rail-foot-box">
+        <strong>Authoritative Metrics</strong>
+        <span>Charts &amp; totals aggregate verified Supabase PostgreSQL order data.</span>
       </div>
     </aside>
 
-    <main id="main-content" class="admin-content">
-      <div class="admin-page-head">
-        <div>
-          <h1>Canteen Operations Overview</h1>
-          <p style="color: var(--text-secondary);">Real-time revenue, campus members, kitchen load, and fulfillment metrics.</p>
-        </div>
-        <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
-          <button id="refresh-metrics-btn" class="btn btn-secondary btn-sm" type="button">
-            <i data-lucide="refresh-cw" aria-hidden="true"></i>
-            <span>Refresh Data</span>
-          </button>
-          <a class="btn btn-wine btn-sm" href="admin-orders.html">
-            <i data-lucide="bell" aria-hidden="true"></i>
-            <span>Open Live Queue</span>
+    <div class="ledger-workspace">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="workspace-ledger-title">
+            <span class="workspace-ledger-tag">OPS OVERVIEW</span>
+            <span>Canteen Operations &amp; Analytics Ledger</span>
+          </div>
+
+          <a class="brand-link" href="admin-dashboard.html">
+            <img class="brand-mark" src="assets/icons/logo.svg" width="40" height="40" alt="CampusBite logo">
+            <span>
+              CampusBite
+              <span class="brand-subtitle">Admin Console</span>
+            </span>
           </a>
+
+          <div class="header-actions">
+            <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <!-- KPI Grid (9 required stats cleanly grouped) -->
-      <section class="kpi-grid" aria-label="Key Canteen Metrics">
-        <article class="surface-card kpi-card kpi-card--featured">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Total Revenue</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="indian-rupee"></i></span>
+      <nav class="admin-mobile-nav" aria-label="Mobile Admin Navigation">
+        <a class="admin-nav-link" href="admin-dashboard.html" aria-current="page">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Orders</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>Users</span>
+        </a>
+      </nav>
+
+      <main id="main-content" class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <h1>Canteen Operations Overview</h1>
+            <p style="color: var(--ink-secondary);">Real-time revenue, campus members, kitchen load, and fulfillment metrics.</p>
           </div>
-          <strong id="kpi-total-revenue" class="kpi-value">₹0.00</strong>
-          <span class="kpi-sub">Verified &amp; collected orders</span>
-        </article>
-
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Pending Payments</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="wallet"></i></span>
+          <div style="display: flex; gap: var(--space-3); flex-wrap: wrap;">
+            <button id="refresh-metrics-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span>Refresh Data</span>
+            </button>
+            <a class="btn btn-primary btn-sm" href="admin-orders.html">
+              <i data-lucide="bell" aria-hidden="true"></i>
+              <span>Open Live Queue</span>
+            </a>
           </div>
-          <strong id="kpi-pending-payments" class="kpi-value">₹0.00</strong>
-          <span id="kpi-pending-payments-count" class="kpi-sub">0 COD orders awaiting cash</span>
-        </article>
+        </div>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Today&rsquo;s Orders</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="calendar-check"></i></span>
-          </div>
-          <strong id="kpi-todays-orders" class="kpi-value">0</strong>
-          <span id="kpi-total-orders-sub" class="kpi-sub">Total lifetime: 0</span>
-        </article>
+        <!-- KPI Grid -->
+        <section class="kpi-grid" aria-label="Key Canteen Metrics">
+          <article class="surface-card kpi-card kpi-card--featured">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Total Revenue</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="indian-rupee"></i></span>
+            </div>
+            <strong id="kpi-total-revenue" class="kpi-value">₹0.00</strong>
+            <span class="kpi-sub">Verified &amp; collected orders</span>
+          </article>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Pending / Active Orders</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="clock"></i></span>
-          </div>
-          <strong id="kpi-pending-orders" class="kpi-value">0</strong>
-          <span id="kpi-completed-orders-sub" class="kpi-sub">Completed: 0</span>
-        </article>
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Pending Payments</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="wallet"></i></span>
+            </div>
+            <strong id="kpi-pending-payments" class="kpi-value">₹0.00</strong>
+            <span id="kpi-pending-payments-count" class="kpi-sub">0 COD orders awaiting cash</span>
+          </article>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Registered Students</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
-          </div>
-          <strong id="kpi-total-students" class="kpi-value">0</strong>
-          <span class="kpi-sub">Verified student accounts</span>
-        </article>
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Today&rsquo;s Orders</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="calendar-check"></i></span>
+            </div>
+            <strong id="kpi-todays-orders" class="kpi-value">0</strong>
+            <span id="kpi-total-orders-sub" class="kpi-sub">Total lifetime: 0</span>
+          </article>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Registered Teachers</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="briefcase"></i></span>
-          </div>
-          <strong id="kpi-total-teachers" class="kpi-value">0</strong>
-          <span class="kpi-sub">Faculty delivery accounts</span>
-        </article>
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Pending / Active Orders</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="clock"></i></span>
+            </div>
+            <strong id="kpi-pending-orders" class="kpi-value">0</strong>
+            <span id="kpi-completed-orders-sub" class="kpi-sub">Completed: 0</span>
+          </article>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Food Catalog Items</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="utensils"></i></span>
-          </div>
-          <strong id="kpi-total-food-items" class="kpi-value">0</strong>
-          <span id="kpi-available-food-sub" class="kpi-sub">0 currently available</span>
-        </article>
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Registered Students</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="graduation-cap"></i></span>
+            </div>
+            <strong id="kpi-total-students" class="kpi-value">0</strong>
+            <span class="kpi-sub">Verified student accounts</span>
+          </article>
 
-        <article class="surface-card kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Completed Orders</span>
-            <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
-          </div>
-          <strong id="kpi-completed-orders" class="kpi-value">0</strong>
-          <span id="kpi-total-orders" class="kpi-sub">Out of 0 total orders</span>
-        </article>
-      </section>
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Registered Teachers</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="briefcase"></i></span>
+            </div>
+            <strong id="kpi-total-teachers" class="kpi-value">0</strong>
+            <span class="kpi-sub">Faculty delivery accounts</span>
+          </article>
 
-      <!-- Analytics Charts -->
-      <section class="charts-grid" aria-label="Analytics Charts">
-        <article class="surface-card chart-panel">
-          <div style="display: flex; justify-content: space-between; align-items: center;">
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Food Catalog Items</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="utensils"></i></span>
+            </div>
+            <strong id="kpi-total-food-items" class="kpi-value">0</strong>
+            <span id="kpi-available-food-sub" class="kpi-sub">0 currently available</span>
+          </article>
+
+          <article class="surface-card kpi-card">
+            <div class="kpi-card-top">
+              <span class="kpi-label">Completed Orders</span>
+              <span class="kpi-icon-badge" aria-hidden="true"><i data-lucide="check-circle-2"></i></span>
+            </div>
+            <strong id="kpi-completed-orders" class="kpi-value">0</strong>
+            <span id="kpi-total-orders" class="kpi-sub">Out of 0 total orders</span>
+          </article>
+        </section>
+
+        <!-- Analytics Charts -->
+        <section class="charts-grid" aria-label="Analytics Charts">
+          <article class="surface-card chart-panel">
             <div>
               <h2>7-Day Orders &amp; Revenue</h2>
-              <p style="font-size: 0.85rem; color: var(--text-muted);">Daily confirmed orders and paid revenue (INR)</p>
+              <p style="font-size: 0.85rem; color: var(--ink-muted);">Daily confirmed orders and paid revenue (INR)</p>
             </div>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="daily-orders-chart" aria-label="7-day orders and revenue chart"></canvas>
-          </div>
-        </article>
+            <div class="chart-canvas-wrap">
+              <canvas id="daily-orders-chart" aria-label="7-day orders and revenue chart"></canvas>
+            </div>
+          </article>
 
-        <article class="surface-card chart-panel">
-          <div>
-            <h2>Sales by Category</h2>
-            <p style="font-size: 0.85rem; color: var(--text-muted);">Revenue distribution across food categories</p>
-          </div>
-          <div class="chart-canvas-wrap">
-            <canvas id="category-sales-chart" aria-label="Sales by category chart"></canvas>
-          </div>
-        </article>
-      </section>
+          <article class="surface-card chart-panel">
+            <div>
+              <h2>Sales by Category</h2>
+              <p style="font-size: 0.85rem; color: var(--ink-muted);">Revenue distribution across food categories</p>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="category-sales-chart" aria-label="Sales by category chart"></canvas>
+            </div>
+          </article>
+        </section>
 
-      <!-- Recent Orders Table -->
-      <section class="surface-card table-card responsive-table-card" aria-labelledby="recent-orders-heading">
-        <div style="padding: var(--space-5); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-hairline); background: var(--bg-surface); border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
-          <h2 id="recent-orders-heading">Recent Incoming Orders</h2>
-          <a class="text-link" href="admin-orders.html">Manage All Orders</a>
-        </div>
-        <div class="table-scroll">
-          <table class="data-table responsive-admin-table">
-            <thead>
-              <tr>
-                <th>Token</th>
-                <th>Customer</th>
-                <th>Type</th>
-                <th class="table-num">Total</th>
-                <th>Payment</th>
-                <th>Status</th>
-                <th>Time</th>
-              </tr>
-            </thead>
-            <tbody id="recent-orders-tbody"></tbody>
-          </table>
-        </div>
-      </section>
-    </main>
+        <!-- Recent Orders Table -->
+        <section class="surface-card table-card responsive-table-card" aria-labelledby="recent-orders-heading">
+          <div style="padding: var(--space-5); display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--border-ink); background: var(--parchment-mid);">
+            <h2 id="recent-orders-heading">Recent Incoming Orders</h2>
+            <a class="text-link" href="admin-orders.html">Manage All Orders</a>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table responsive-admin-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Customer</th>
+                  <th>Type</th>
+                  <th class="table-num">Total</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                </tr>
+              </thead>
+              <tbody id="recent-orders-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
@@ -210,11 +281,11 @@
       <td data-label="Customer">
         <div>
           <strong data-slot="customer">Name</strong>
-          <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="role-id">Role</div>
+          <div style="font-size: 0.8rem; color: var(--ink-muted);" data-slot="role-id">Role</div>
         </div>
       </td>
       <td data-label="Type"><span class="badge" data-slot="type">Pickup</span></td>
-      <td data-label="Total" class="table-num" style="font-weight: 600;" data-slot="total">₹0.00</td>
+      <td data-label="Total" class="table-num" style="font-weight: 700;" data-slot="total">₹0.00</td>
       <td data-label="Payment"><span class="badge" data-slot="payment-status">Pending</span></td>
       <td data-label="Status"><span class="badge" data-slot="order-status">Placed</span></td>
       <td data-label="Time" class="tabular" data-slot="time">N/A</td>

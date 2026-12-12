@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Teacher Dashboard — CampusBite College Canteen</title>
+  <title>Teacher Dashboard — CampusBite Saffron Kitchen</title>
   <meta name="description" content="Faculty canteen ordering portal with automatic campus delivery and 20-minute live tracking.">
-  <meta name="theme-color" content="#1D211E">
+  <meta name="theme-color" content="#333029">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/dashboard.css">
@@ -13,214 +13,294 @@
 <body class="has-bottom-nav">
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="teacher-dashboard.html">
-        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
-        <span>
-          CampusBite
-          <span class="brand-subtitle">Faculty Delivery Portal</span>
-        </span>
-      </a>
-
-      <nav class="header-nav" aria-label="Teacher Navigation">
-        <a class="nav-link" href="teacher-dashboard.html" aria-current="page">Menu</a>
-        <a class="nav-link" href="order-tracking.html">Track Delivery</a>
-        <a class="nav-link" href="order-history.html">Order History</a>
-        <button id="open-profile-btn" class="nav-link" type="button" style="border:none;background:transparent;cursor:pointer;">Profile</button>
-      </nav>
-
-      <div class="header-actions">
-        <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
-          <i data-lucide="shopping-bag" aria-hidden="true"></i>
-          <span>Cart</span>
-          <span id="header-cart-count" class="cart-count-badge">0</span>
+  <div class="kitchen-shell">
+    <aside class="ledger-rail" aria-label="Faculty Portal Rail">
+      <div class="ledger-rail-top">
+        <a class="rail-brand-lockup" href="teacher-dashboard.html">
+          <img class="rail-brand-mark" src="assets/icons/logo.svg" width="56" height="56" alt="CampusBite Saffron Kitchen logo">
+          <span class="rail-brand-text">
+            <span class="rail-brand-wordmark">Campus<br>Bite</span>
+            <span class="rail-brand-sub">Faculty Portal</span>
+          </span>
         </a>
 
-        <div id="profile-menu-wrap" class="profile-menu-wrap">
-          <button
-            id="profile-dropdown-trigger"
-            class="profile-dropdown-trigger"
-            type="button"
-            aria-expanded="false"
-            aria-controls="profile-dropdown-panel"
-          >
-            <span id="profile-avatar-initials" class="profile-avatar-circle">F</span>
-            <span id="profile-trigger-name" class="profile-trigger-name">Faculty</span>
-            <i data-lucide="chevron-down" aria-hidden="true" style="width: 15px; height: 15px;"></i>
-          </button>
-
-          <div id="profile-dropdown-panel" class="profile-dropdown-panel" hidden>
-            <div class="profile-dropdown-header">
-              <span id="profile-dropdown-name" class="profile-dropdown-name">Professor</span>
-              <span id="profile-dropdown-role" class="profile-dropdown-role">Faculty Delivery Account</span>
+        <section class="rail-status-block" aria-label="Faculty Delivery Mode Status">
+          <div class="rail-status-head">
+            <span class="rail-status-flag">
+              <span class="rail-status-square" aria-hidden="true"></span>
+              <span>Desk Dispatch</span>
+            </span>
+            <span class="rail-status-code">DELIVERY</span>
+          </div>
+          <div class="rail-status-rows">
+            <div class="rail-status-row">
+              <span>Arrival Window</span>
+              <strong>20:00 MINS</strong>
             </div>
-            <button id="dropdown-profile-btn" class="profile-dropdown-item" type="button">
-              <i data-lucide="user-cog" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-              <span>Profile &amp; Password</span>
-            </button>
-            <a class="profile-dropdown-item" href="order-history.html">
-              <i data-lucide="receipt" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-              <span>Order History</span>
+            <div class="rail-status-row">
+              <span>Pickup Needed</span>
+              <strong>NONE</strong>
+            </div>
+          </div>
+        </section>
+
+        <div>
+          <div class="rail-nav-label">Faculty Navigation</div>
+          <nav class="rail-nav" aria-label="Teacher Navigation">
+            <a class="rail-nav-link" href="teacher-dashboard.html" aria-current="page">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+                <span>Canteen Menu</span>
+              </span>
+              <span class="rail-nav-index">01</span>
             </a>
-            <button id="dropdown-logout-btn" class="profile-dropdown-item profile-dropdown-item--danger" type="button">
-              <i data-lucide="log-out" aria-hidden="true" style="width: 16px; height: 16px;"></i>
-              <span>Sign Out</span>
+            <a class="rail-nav-link" href="cart.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="shopping-bag" aria-hidden="true"></i>
+                <span>Order Cart</span>
+              </span>
+              <span class="rail-nav-index">02</span>
+            </a>
+            <a class="rail-nav-link" href="order-tracking.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="timer" aria-hidden="true"></i>
+                <span>Track Delivery</span>
+              </span>
+              <span class="rail-nav-index">03</span>
+            </a>
+            <a class="rail-nav-link" href="order-history.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="receipt" aria-hidden="true"></i>
+                <span>Order History</span>
+              </span>
+              <span class="rail-nav-index">04</span>
+            </a>
+            <button id="open-profile-btn" class="rail-nav-link" type="button">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="user-cog" aria-hidden="true"></i>
+                <span>Profile &amp; Password</span>
+              </span>
+              <span class="rail-nav-index">05</span>
             </button>
-          </div>
+          </nav>
         </div>
-
-        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button" title="Sign Out">
-          <i data-lucide="log-out" aria-hidden="true"></i>
-          <span>Logout</span>
-        </button>
-        <button
-          id="mobile-menu-toggle"
-          class="mobile-menu-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-          aria-label="Open navigation menu"
-        >
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
-    <a class="nav-link" href="teacher-dashboard.html" aria-current="page">Menu</a>
-    <a class="nav-link" href="cart.html">Cart</a>
-    <a class="nav-link" href="order-tracking.html">Track Delivery</a>
-    <a class="nav-link" href="order-history.html">Order History</a>
-    <button id="mobile-profile-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;">Profile</button>
-    <button id="mobile-logout-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;color:var(--danger);">Logout</button>
-  </nav>
-
-  <main id="main-content" class="dashboard-page">
-    <div class="container">
-      <div id="config-warning-banner" class="alert-banner alert-warning" style="margin-bottom: var(--space-5);" role="status" hidden>
-        <i data-lucide="alert-triangle" aria-hidden="true"></i>
-        <span>Configure Supabase in <code>js/config.js</code> to load live dishes.</span>
       </div>
 
-      <section class="welcome-banner welcome-banner--teacher" aria-label="Faculty summary">
-        <div class="welcome-banner-copy">
-          <h1 id="welcome-title">Welcome, Professor</h1>
-          <div class="welcome-meta">
-            <span class="welcome-pill welcome-pill--delivery">
-              <i data-lucide="truck" aria-hidden="true"></i>
-              <span>DELIVERY MODE &bull; 20-Min Target</span>
-            </span>
-            <span id="teacher-meta-text">Loading profile…</span>
-          </div>
-        </div>
-        <div class="welcome-actions">
-          <a class="btn btn-secondary btn-sm" href="order-tracking.html">
-            <i data-lucide="timer" aria-hidden="true"></i>
-            <span>Live Delivery Timer</span>
-          </a>
-          <a class="btn btn-wine btn-sm" href="cart.html">
-            <i data-lucide="shopping-bag" aria-hidden="true"></i>
-            <span>Go to Cart</span>
-          </a>
-        </div>
-      </section>
+      <div class="rail-foot-box">
+        <strong>Automatic Room Dispatch</strong>
+        <span>Canteen staff bring your order directly to your classroom, cabin, or staffroom.</span>
+      </div>
+    </aside>
 
-      <section class="delivery-bar" aria-label="Faculty Delivery Location">
-        <div class="delivery-bar-top">
-          <div class="delivery-bar-info">
-            <span class="delivery-bar-icon">
-              <i data-lucide="map-pin" aria-hidden="true"></i>
+    <div class="ledger-workspace">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="workspace-ledger-title">
+            <span class="workspace-ledger-tag">FACULTY</span>
+            <span>Room Delivery &amp; Menu Ledger</span>
+          </div>
+
+          <a class="brand-link" href="teacher-dashboard.html">
+            <img class="brand-mark" src="assets/icons/logo.svg" width="40" height="40" alt="CampusBite logo">
+            <span>
+              CampusBite
+              <span class="brand-subtitle">Faculty Portal</span>
             </span>
-            <div>
-              <strong>Designated Campus Delivery Location</strong>
-              <div style="font-size: 0.85rem; color: var(--text-secondary);">
-                Canteen runners deliver directly to your room &mdash; no counter pickup needed.
+          </a>
+
+          <div class="header-actions">
+            <a class="cart-nav-btn" href="cart.html" aria-label="View shopping cart">
+              <i data-lucide="shopping-bag" aria-hidden="true"></i>
+              <span>Cart</span>
+              <span id="header-cart-count" class="cart-count-badge">0</span>
+            </a>
+
+            <div id="profile-menu-wrap" class="profile-menu-wrap">
+              <button
+                id="profile-dropdown-trigger"
+                class="profile-dropdown-trigger"
+                type="button"
+                aria-expanded="false"
+                aria-controls="profile-dropdown-panel"
+              >
+                <span id="profile-avatar-initials" class="profile-avatar-circle">F</span>
+                <span id="profile-trigger-name" class="profile-trigger-name">Faculty</span>
+                <i data-lucide="chevron-down" aria-hidden="true" style="width: 15px; height: 15px;"></i>
+              </button>
+
+              <div id="profile-dropdown-panel" class="profile-dropdown-panel" hidden>
+                <div class="profile-dropdown-header">
+                  <span id="profile-dropdown-name" class="profile-dropdown-name">Professor</span>
+                  <span id="profile-dropdown-role" class="profile-dropdown-role">Faculty Delivery Account</span>
+                </div>
+                <button id="dropdown-profile-btn" class="profile-dropdown-item" type="button">
+                  <i data-lucide="user-cog" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+                  <span>Profile &amp; Password</span>
+                </button>
+                <a class="profile-dropdown-item" href="order-history.html">
+                  <i data-lucide="receipt" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+                  <span>Order History</span>
+                </a>
+                <button id="dropdown-logout-btn" class="profile-dropdown-item profile-dropdown-item--danger" type="button">
+                  <i data-lucide="log-out" aria-hidden="true" style="width: 16px; height: 16px;"></i>
+                  <span>Sign Out</span>
+                </button>
               </div>
             </div>
-          </div>
-          <form id="quick-delivery-form" class="delivery-bar-form">
-            <label class="sr-only" for="quick-delivery-input">Default delivery room or staffroom</label>
-            <input
-              id="quick-delivery-input"
-              class="input"
-              type="text"
-              placeholder="e.g., Block B, CS Staffroom / Cabin 12…"
-              required
+
+            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button" title="Sign Out">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
+            <button
+              id="mobile-menu-toggle"
+              class="mobile-menu-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-drawer"
+              aria-label="Open navigation menu"
             >
-            <button id="save-quick-delivery-btn" class="btn btn-pine btn-sm" type="submit">Update Location</button>
-          </form>
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+          </div>
         </div>
+      </header>
 
-        <div class="delivery-presets-row" aria-label="Quick campus room presets">
-          <span style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted);">Quick select:</span>
-          <button type="button" class="delivery-preset-chip" data-quick-loc="Main Faculty Staffroom">Main Faculty Staffroom</button>
-          <button type="button" class="delivery-preset-chip" data-quick-loc="CS Department Lounge">CS Department Lounge</button>
-          <button type="button" class="delivery-preset-chip" data-quick-loc="Block A, Cabin 105">Block A, Cabin 105</button>
-        </div>
-      </section>
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
+        <a class="nav-link" href="teacher-dashboard.html" aria-current="page">Menu</a>
+        <a class="nav-link" href="cart.html">Cart</a>
+        <a class="nav-link" href="order-tracking.html">Track Delivery</a>
+        <a class="nav-link" href="order-history.html">Order History</a>
+        <button id="mobile-profile-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;">Profile</button>
+        <button id="mobile-logout-btn" class="nav-link" type="button" style="border:none;background:transparent;text-align:left;color:var(--danger);">Logout</button>
+      </nav>
 
-      <section aria-label="Menu Search and Filters">
-        <div class="surface-card menu-discovery-bar">
-          <div class="search-input-wrap">
-            <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
-            <label class="sr-only" for="menu-search-input">Search food items</label>
-            <input
-              id="menu-search-input"
-              class="input"
-              type="search"
-              autocomplete="off"
-              placeholder="Search dosa, poha, snacks, beverages…"
-            >
+      <main id="main-content" class="dashboard-page">
+        <div class="container">
+          <div id="config-warning-banner" class="alert-banner alert-warning" style="margin-bottom: var(--space-5);" role="status" hidden>
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
+            <span>Configure Supabase in <code>js/config.js</code> to load live dishes.</span>
           </div>
 
-          <div>
-            <label class="sr-only" for="menu-sort-select">Sort menu items</label>
-            <select id="menu-sort-select" class="select">
-              <option value="featured">Sort: Featured &amp; Popular</option>
-              <option value="newest">Recently Added</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="prep-asc">Fastest Prep Time</option>
-            </select>
-          </div>
+          <section class="welcome-banner welcome-banner--teacher" aria-label="Faculty summary">
+            <div class="welcome-banner-copy">
+              <h1 id="welcome-title">Welcome, Professor</h1>
+              <div class="welcome-meta">
+                <span class="welcome-pill welcome-pill--delivery">
+                  <i data-lucide="truck" aria-hidden="true"></i>
+                  <span>DELIVERY MODE &bull; 20-Min Target</span>
+                </span>
+                <span id="teacher-meta-text">Loading profile…</span>
+              </div>
+            </div>
+            <div class="welcome-actions">
+              <a class="btn btn-turmeric btn-sm" href="order-tracking.html">
+                <i data-lucide="timer" aria-hidden="true"></i>
+                <span>Live Delivery Timer</span>
+              </a>
+              <a class="btn btn-primary btn-sm" href="cart.html">
+                <i data-lucide="shopping-bag" aria-hidden="true"></i>
+                <span>Go to Cart</span>
+              </a>
+            </div>
+          </section>
 
-          <label class="availability-toggle">
-            <input id="available-only-checkbox" type="checkbox">
-            <span>Available Only</span>
-          </label>
+          <section class="delivery-bar" aria-label="Faculty Delivery Location">
+            <div class="delivery-bar-top">
+              <div class="delivery-bar-info">
+                <span class="delivery-bar-icon">
+                  <i data-lucide="map-pin" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <strong>Designated Campus Delivery Location</strong>
+                  <div style="font-size: 0.85rem; color: var(--ink-secondary);">
+                    Canteen runners deliver directly to your room &mdash; no counter pickup needed.
+                  </div>
+                </div>
+              </div>
+              <form id="quick-delivery-form" class="delivery-bar-form">
+                <label class="sr-only" for="quick-delivery-input">Default delivery room or staffroom</label>
+                <input
+                  id="quick-delivery-input"
+                  class="input"
+                  type="text"
+                  placeholder="e.g., Block B, CS Staffroom / Cabin 12…"
+                  required
+                >
+                <button id="save-quick-delivery-btn" class="btn btn-pine btn-sm" type="submit">Update Location</button>
+              </form>
+            </div>
+
+            <div class="delivery-presets-row" aria-label="Quick campus room presets">
+              <span style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; color: var(--ink-muted);">QUICK SELECT:</span>
+              <button type="button" class="delivery-preset-chip" data-quick-loc="Main Faculty Staffroom">Main Faculty Staffroom</button>
+              <button type="button" class="delivery-preset-chip" data-quick-loc="CS Department Lounge">CS Department Lounge</button>
+              <button type="button" class="delivery-preset-chip" data-quick-loc="Block A, Cabin 105">Block A, Cabin 105</button>
+            </div>
+          </section>
+
+          <section aria-label="Menu Search and Filters">
+            <div class="surface-card menu-discovery-bar">
+              <div class="search-input-wrap">
+                <i class="search-input-icon" data-lucide="search" aria-hidden="true"></i>
+                <label class="sr-only" for="menu-search-input">Search food items</label>
+                <input
+                  id="menu-search-input"
+                  class="input"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Search dosa, poha, snacks, beverages…"
+                >
+              </div>
+
+              <div>
+                <label class="sr-only" for="menu-sort-select">Sort menu items</label>
+                <select id="menu-sort-select" class="select">
+                  <option value="featured">Sort: Featured &amp; Popular</option>
+                  <option value="newest">Recently Added</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="prep-asc">Fastest Prep Time</option>
+                </select>
+              </div>
+
+              <label class="availability-toggle">
+                <input id="available-only-checkbox" type="checkbox">
+                <span>Available Only</span>
+              </label>
+            </div>
+
+            <div id="category-pills" class="category-pills-row" role="group" aria-label="Food Categories"></div>
+          </section>
+
+          <section id="featured-section" class="menu-section" aria-labelledby="featured-heading">
+            <div class="menu-section-head">
+              <h2 id="featured-heading">Featured Today</h2>
+              <span class="badge badge-accent" id="featured-count-badge">0 items</span>
+            </div>
+            <div id="featured-food-grid" class="food-grid"></div>
+          </section>
+
+          <section class="menu-section" aria-labelledby="all-menu-heading">
+            <div class="menu-section-head">
+              <h2 id="all-menu-heading">Canteen Menu</h2>
+              <span class="badge badge-neutral" id="all-menu-count-badge">0 items</span>
+            </div>
+            <div id="all-food-grid" class="food-grid" aria-live="polite"></div>
+
+            <div id="menu-empty-state" class="empty-state" hidden>
+              <div class="empty-icon-wrap">
+                <i data-lucide="search-x" aria-hidden="true"></i>
+              </div>
+              <h3>No matching food items found</h3>
+              <p style="color: var(--ink-secondary);">Try clearing your search filter or switching to All Categories.</p>
+              <button id="reset-menu-filters-btn" class="btn btn-secondary" type="button">Reset Filters</button>
+            </div>
+          </section>
         </div>
-
-        <div id="category-pills" class="category-pills-row" role="group" aria-label="Food Categories"></div>
-      </section>
-
-      <section id="featured-section" class="menu-section" aria-labelledby="featured-heading">
-        <div class="menu-section-head">
-          <h2 id="featured-heading">Featured Today</h2>
-          <span class="badge badge-accent" id="featured-count-badge">0 items</span>
-        </div>
-        <div id="featured-food-grid" class="food-grid"></div>
-      </section>
-
-      <section class="menu-section" aria-labelledby="all-menu-heading">
-        <div class="menu-section-head">
-          <h2 id="all-menu-heading">Canteen Menu</h2>
-          <span class="badge badge-neutral" id="all-menu-count-badge">0 items</span>
-        </div>
-        <div id="all-food-grid" class="food-grid" aria-live="polite"></div>
-
-        <div id="menu-empty-state" class="empty-state" hidden>
-          <div class="empty-icon-wrap">
-            <i data-lucide="search-x" aria-hidden="true"></i>
-          </div>
-          <h3>No matching food items found</h3>
-          <p style="color: var(--text-secondary);">Try clearing your search filter or switching to All Categories.</p>
-          <button id="reset-menu-filters-btn" class="btn btn-secondary" type="button">Reset Filters</button>
-        </div>
-      </section>
+      </main>
     </div>
-  </main>
+  </div>
 
   <!-- Teacher Profile Dialog -->
   <dialog id="profile-dialog" class="app-dialog" aria-labelledby="profile-dialog-title">
@@ -328,7 +408,7 @@
   <template id="tpl-food-card">
     <article class="surface-card food-card">
       <a class="food-card-media" data-slot="details-link" href="food-details.html">
-        <img class="food-card-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="food-card-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300">
       </a>
       <div class="food-card-body">
         <div class="food-card-eyeline">

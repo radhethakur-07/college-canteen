@@ -28,7 +28,9 @@ function renderCharts(dailyStats = [], categoryStats = []) {
           {
             label: "Revenue (INR)",
             data: dailyStats.map((d) => Number(d.revenue || 0)),
-            backgroundColor: "#233C32",
+            backgroundColor: "#A52502",
+            borderColor: "#1D1C15",
+            borderWidth: 1.5,
             borderRadius: 4,
             yAxisID: "yRevenue",
           },
@@ -36,9 +38,11 @@ function renderCharts(dailyStats = [], categoryStats = []) {
             label: "Orders",
             data: dailyStats.map((d) => Number(d.orders_count || 0)),
             type: "line",
-            borderColor: "#8C3F46",
-            backgroundColor: "#8C3F46",
-            tension: 0.25,
+            borderColor: "#333029",
+            backgroundColor: "#FFA93B",
+            pointBorderColor: "#1D1C15",
+            pointBorderWidth: 1.5,
+            tension: 0.2,
             yAxisID: "yOrders",
           },
         ],
@@ -53,7 +57,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
             type: "linear",
             position: "left",
             beginAtZero: true,
-            grid: { color: "rgba(17,42,36,0.08)" },
+            grid: { color: "rgba(29,28,21,0.12)" },
           },
           yOrders: {
             type: "linear",
@@ -69,7 +73,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
 
   if (catCanvas) {
     if (categoryChartInstance) categoryChartInstance.destroy();
-    const palette = ["#233C32", "#8C3F46", "#3B6252", "#284B5C", "#8F6A2E", "#68716B"];
+    const palette = ["#A52502", "#FFA93B", "#333029", "#C83E1B", "#5D594B", "#1B542F"];
     categoryChartInstance = new window.Chart(catCanvas, {
       type: "doughnut",
       data: {
@@ -79,7 +83,7 @@ function renderCharts(dailyStats = [], categoryStats = []) {
             data: categoryStats.map((c) => Number(c.revenue || 0)),
             backgroundColor: palette,
             borderWidth: 2,
-            borderColor: "#FFFEFA",
+            borderColor: "#FFF9EE",
           },
         ],
       },

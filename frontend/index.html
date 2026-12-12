@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CampusBite — College Canteen Pre-Ordering</title>
+  <title>CampusBite — Saffron Kitchen College Canteen</title>
   <meta name="description" content="Order freshly prepared campus meals ahead of lecture breaks. Counter token pickup for students and 20-minute room delivery for faculty.">
-  <meta name="theme-color" content="#233C32">
+  <meta name="theme-color" content="#A52502">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/landing.css">
@@ -13,474 +13,565 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="index.html">
-        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
-        <span>
-          CampusBite
-          <span class="brand-subtitle">Smart College Canteen</span>
-        </span>
-      </a>
+  <div class="kitchen-shell">
+    <!-- Sticky 280px Left Brand & Navigation Rail -->
+    <aside class="ledger-rail" aria-label="Saffron Kitchen Ledger Rail">
+      <div class="ledger-rail-top">
+        <a class="rail-brand-lockup" href="index.html">
+          <img class="rail-brand-mark" src="assets/icons/logo.svg" width="56" height="56" alt="CampusBite Saffron Kitchen logo">
+          <span class="rail-brand-text">
+            <span class="rail-brand-wordmark">Campus<br>Bite</span>
+            <span class="rail-brand-sub">Saffron Kitchen</span>
+          </span>
+        </a>
 
-      <nav class="header-nav" aria-label="Primary Navigation">
+        <section class="rail-status-block" aria-label="Live Canteen Status">
+          <div class="rail-status-head">
+            <span class="rail-status-flag">
+              <span class="rail-status-square" aria-hidden="true"></span>
+              <span>Kitchen Open</span>
+            </span>
+            <span class="rail-status-code">LIVE</span>
+          </div>
+          <div class="rail-status-rows">
+            <div class="rail-status-row">
+              <span>Counter Queue</span>
+              <strong>C101+</strong>
+            </div>
+            <div class="rail-status-row">
+              <span>Faculty Dispatch</span>
+              <strong>20:00</strong>
+            </div>
+            <div class="rail-status-row">
+              <span>Active Stations</span>
+              <strong>06</strong>
+            </div>
+          </div>
+        </section>
+
+        <div>
+          <div class="rail-nav-label">Ledger Sections</div>
+          <nav class="rail-nav" aria-label="Primary Navigation">
+            <a class="rail-nav-link" href="#categories-preview" aria-current="page">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="layout-grid" aria-hidden="true"></i>
+                <span>Stations</span>
+              </span>
+              <span class="rail-nav-index">01</span>
+            </a>
+            <a class="rail-nav-link" href="#how-it-works">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="list-ordered" aria-hidden="true"></i>
+                <span>How It Works</span>
+              </span>
+              <span class="rail-nav-index">02</span>
+            </a>
+            <a class="rail-nav-link" href="#role-experience">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Students &amp; Faculty</span>
+              </span>
+              <span class="rail-nav-index">03</span>
+            </a>
+            <a class="rail-nav-link" href="#live-menu-preview">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+                <span>Menu Ledger</span>
+              </span>
+              <span class="rail-nav-index">04</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="rail-foot-box">
+        <strong>Campus Verification Required</strong>
+        <span>One-time Brevo email OTP unlocks daily password ordering and live receipts.</span>
+        <a class="btn btn-primary btn-sm btn-full" href="login.html">Sign In to Portal</a>
+      </div>
+    </aside>
+
+    <!-- Scrollable Editorial Main Canvas -->
+    <div class="ledger-workspace">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="workspace-ledger-title">
+            <span class="workspace-ledger-tag">FOLIO 01</span>
+            <span>Smart College Canteen Pre-Order Ledger</span>
+          </div>
+
+          <a class="brand-link" href="index.html">
+            <img class="brand-mark" src="assets/icons/logo.svg" width="40" height="40" alt="CampusBite logo">
+            <span>
+              CampusBite
+              <span class="brand-subtitle">Saffron Kitchen</span>
+            </span>
+          </a>
+
+          <div class="header-actions">
+            <a class="btn btn-secondary btn-sm header-signin-btn" href="login.html">Sign In</a>
+            <a class="btn btn-primary btn-sm" href="register.html?role=student">Get Started</a>
+            <button
+              id="mobile-menu-toggle"
+              class="mobile-menu-toggle"
+              type="button"
+              aria-expanded="false"
+              aria-controls="mobile-drawer"
+              aria-label="Open navigation menu"
+            >
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
         <a class="nav-link" href="#categories-preview">Categories</a>
         <a class="nav-link" href="#how-it-works">How It Works</a>
         <a class="nav-link" href="#role-experience">Students &amp; Faculty</a>
-        <a class="nav-link" href="#live-menu-preview">Menu</a>
+        <a class="nav-link" href="#live-menu-preview">Menu Highlights</a>
+        <a class="nav-link" href="login.html">Sign In</a>
+        <a class="nav-link" href="register.html?role=student">Student Registration</a>
+        <a class="nav-link" href="register.html?role=teacher">Teacher Registration</a>
       </nav>
 
-      <div class="header-actions">
-        <a class="btn btn-secondary btn-sm header-signin-btn" href="login.html">Sign In</a>
-        <a class="btn btn-primary btn-sm" href="register.html?role=student">Get Started</a>
-        <button
-          id="mobile-menu-toggle"
-          class="mobile-menu-toggle"
-          type="button"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-          aria-label="Open navigation menu"
-        >
-          <i data-lucide="menu" aria-hidden="true"></i>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav id="mobile-drawer" class="mobile-drawer" aria-label="Mobile Navigation" hidden>
-    <a class="nav-link" href="#categories-preview">Categories</a>
-    <a class="nav-link" href="#how-it-works">How It Works</a>
-    <a class="nav-link" href="#role-experience">Students &amp; Faculty</a>
-    <a class="nav-link" href="#live-menu-preview">Menu Highlights</a>
-    <a class="nav-link" href="login.html">Sign In</a>
-    <a class="nav-link" href="register.html?role=student">Student Registration</a>
-    <a class="nav-link" href="register.html?role=teacher">Teacher Registration</a>
-  </nav>
-
-  <main id="main-content">
-    <div class="container" style="padding-top: var(--space-4);">
-      <div id="config-warning-banner" class="alert-banner alert-warning" role="status" hidden>
-        <i data-lucide="alert-triangle" aria-hidden="true"></i>
-        <div>
-          <strong>Supabase configuration pending:</strong> Connect your Supabase project URL and Anon Key inside <code>js/config.js</code> to load the live menu, OTP authentication, and order workflow.
-        </div>
-      </div>
-    </div>
-
-    <section class="hero-section">
-      <div class="container hero-grid">
-        <div>
-          <h1 class="hero-title">Skip the queue. <span class="hero-title-accent">Enjoy your break.</span></h1>
-          <p class="hero-lead">
-            Pre-order hot campus breakfasts, lunch thalis, snacks, and cold coffee between lectures—ready at the counter when your break starts or delivered directly to faculty cabins.
-          </p>
-
-          <div class="hero-cta-row">
-            <a class="btn btn-primary btn-lg" href="register.html?role=student">
-              <i data-lucide="graduation-cap" aria-hidden="true"></i>
-              <span>Student Registration</span>
-            </a>
-            <a class="btn btn-secondary btn-lg" href="register.html?role=teacher">
-              <i data-lucide="briefcase" aria-hidden="true"></i>
-              <span>Teacher Registration</span>
-            </a>
-          </div>
-
-          <p class="hero-signin-hint">
-            Already verified your campus account? <a href="login.html">Sign in to your portal</a>
-          </p>
-
-          <div class="hero-metrics-strip">
+      <main id="main-content">
+        <div class="container" style="padding-top: var(--space-4);">
+          <div id="config-warning-banner" class="alert-banner alert-warning" role="status" hidden>
+            <i data-lucide="alert-triangle" aria-hidden="true"></i>
             <div>
-              <div class="hero-metric-value">Token C101+</div>
-              <div class="hero-metric-label">Sequential student counter pickup IDs</div>
+              <strong>Supabase configuration pending:</strong> Connect your Supabase project URL and Anon Key inside <code>js/config.js</code> to load the live menu, OTP authentication, and order workflow.
             </div>
+          </div>
+        </div>
+
+        <section class="hero-section">
+          <div class="container hero-grid">
             <div>
-              <div class="hero-metric-value">20:00 Clock</div>
-              <div class="hero-metric-label">Server-synced faculty room delivery</div>
-            </div>
-            <div>
-              <div class="hero-metric-value">UPI &amp; Cash</div>
-              <div class="hero-metric-label">Razorpay Checkout or pay on collection</div>
-            </div>
-          </div>
-        </div>
+              <h1 class="hero-title">Skip the queue. <span class="hero-title-accent">Enjoy your break.</span></h1>
+              <p class="hero-lead">
+                Pre-order hot campus breakfasts, lunch thalis, snacks, and cold coffee between lectures—ready at the counter when your break starts or delivered directly to faculty cabins.
+              </p>
 
-        <div class="hero-gallery">
-          <div class="hero-photo-primary">
-            <img
-              src="assets/images/food-paneer-roll.jpg"
-              width="720"
-              height="760"
-              alt="Char-grilled paneer tikka wrapped inside crisp laccha paratha with mint chutney"
-              fetchpriority="high"
-            >
-          </div>
-          <div class="hero-photo-side">
-            <div class="hero-photo-secondary">
-              <img
-                src="assets/images/food-masala-dosa.jpg"
-                width="480"
-                height="360"
-                alt="Crisp South Indian masala dosa with sambar and coconut chutney"
-              >
-            </div>
-            <div class="hero-photo-secondary">
-              <img
-                src="assets/images/food-cold-coffee.jpg"
-                width="480"
-                height="360"
-                alt="Iced espresso cold coffee brewed fresh in the campus cafe"
-              >
-            </div>
-          </div>
-          <div class="hero-caption-strip">
-            <span>Central Canteen Kitchen &bull; Freshly prepared every break</span>
-            <span class="hero-caption-token">PICKUP TOKEN C102 &bull; DELIVERY 20:00</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="categories-preview" class="section-block section-block--paper">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Six kitchen stations, ordered ahead</h2>
-            <p class="section-lead">
-              Every station publishes real-time dish availability directly from the canteen catalog.
-            </p>
-          </div>
-          <a class="btn btn-secondary btn-sm" href="login.html">
-            <span>View Live Catalog</span>
-            <i data-lucide="arrow-right" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <div class="categories-editorial-grid">
-          <a class="cat-tile cat-tile--wide" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-masala-dosa.jpg" alt="South Indian Masala Dosa and breakfast plates" width="640" height="400" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Breakfast</div>
-                <div class="cat-tile-desc">Crispy masala dosa, kanda poha &amp; morning plates</div>
+              <div class="hero-cta-row">
+                <a class="btn btn-primary btn-lg" href="register.html?role=student">
+                  <i data-lucide="graduation-cap" aria-hidden="true"></i>
+                  <span>Student Registration</span>
+                </a>
+                <a class="btn btn-turmeric btn-lg" href="register.html?role=teacher">
+                  <i data-lucide="briefcase" aria-hidden="true"></i>
+                  <span>Teacher Registration</span>
+                </a>
               </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
 
-          <a class="cat-tile cat-tile--wide" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-veg-thali.jpg" alt="Full North Indian Campus Veg Thali meal" width="640" height="400" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Meals</div>
-                <div class="cat-tile-desc">Complete campus veg thali &amp; chole bhature combos</div>
-              </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
+              <p class="hero-signin-hint">
+                Already verified your campus account? <a href="login.html">Sign in to your portal</a>
+              </p>
 
-          <a class="cat-tile" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-samosa-platter.jpg" alt="Punjabi samosas with tamarind and mint chutneys" width="480" height="360" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Snacks</div>
-                <div class="cat-tile-desc">Crisp samosas, Mumbai vada pav &amp; tea-time bites</div>
-              </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
-
-          <a class="cat-tile" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-veg-burger.jpg" alt="Toasted burger and grilled paneer wraps" width="480" height="360" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Fast Food</div>
-                <div class="cat-tile-desc">Paneer tikka kathi rolls &amp; grilled burgers</div>
-              </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
-
-          <a class="cat-tile" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-cold-coffee.jpg" alt="Chilled cold coffee and mango lassi" width="480" height="360" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Beverages</div>
-                <div class="cat-tile-desc">Cold coffee frappe, mango lassi &amp; masala chai</div>
-              </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
-
-          <a class="cat-tile" href="login.html">
-            <div class="cat-tile-media">
-              <img class="cat-tile-img" src="assets/images/food-gulab-jamun.jpg" alt="Warm saffron gulab jamun dessert bowl" width="480" height="360" loading="lazy">
-            </div>
-            <div class="cat-tile-meta">
-              <div>
-                <div class="cat-tile-title">Desserts</div>
-                <div class="cat-tile-desc">Warm khoya gulab jamun &amp; sweet finishes</div>
-              </div>
-              <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
-            </div>
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <section id="how-it-works" class="section-block">
-      <div class="container how-ledger-layout">
-        <div>
-          <h2>From lecture hall to hot meal in three steps</h2>
-          <p class="section-lead">
-            CampusBite separates first-time email OTP onboarding from daily password sign-in, then routes every confirmed order to kitchen preparation.
-          </p>
-        </div>
-
-        <ol class="how-ledger-list">
-          <li class="how-ledger-item">
-            <span class="how-step-num">01</span>
-            <div>
-              <h3 class="how-step-title">Verify college account</h3>
-              <p class="how-step-desc">Students and teachers verify their college email once via a 6-digit Brevo OTP, complete their Roll Number or Teacher ID profile, and set a password for instant future sign-ins.</p>
-            </div>
-          </li>
-          <li class="how-ledger-item">
-            <span class="how-step-num">02</span>
-            <div>
-              <h3 class="how-step-title">Browse food and place an order</h3>
-              <p class="how-step-desc">Search available dishes by category, prep time, or price, build a persistent database-synced cart, and confirm using Razorpay (UPI, QR, cards, net banking) or cash.</p>
-            </div>
-          </li>
-          <li class="how-ledger-item">
-            <span class="how-step-num">03</span>
-            <div>
-              <h3 class="how-step-title">Track order and collect it or receive delivery</h3>
-              <p class="how-step-desc">Watch real-time kitchen status updates—walk up when your sequential counter token calls Ready for Pickup, or follow the 20-minute countdown to your faculty cabin.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section id="role-experience" class="section-block section-block--sage">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Built for how students &amp; teachers actually spend their break</h2>
-            <p class="section-lead">
-              One shared canteen menu, tailored strictly at fulfillment and tracking based on your verified campus role.
-            </p>
-          </div>
-        </div>
-
-        <div class="role-split-grid">
-          <article class="role-panel role-panel--student">
-            <div>
-              <div class="role-specimen" style="margin-bottom: var(--space-5);">
-                <div>
-                  <span style="display: block; font-size: 0.78rem; opacity: 0.8;">Student Counter Fulfillment</span>
-                  <strong class="role-specimen-title">Counter Pickup Token</strong>
+              <div class="hero-metrics-strip">
+                <div class="hero-metric-cell">
+                  <div class="hero-metric-value">Token C101+</div>
+                  <div class="hero-metric-label">Sequential counter pickup IDs</div>
                 </div>
-                <span class="role-specimen-code">C102</span>
+                <div class="hero-metric-cell">
+                  <div class="hero-metric-value">20:00 Clock</div>
+                  <div class="hero-metric-label">Server-synced faculty delivery</div>
+                </div>
+                <div class="hero-metric-cell">
+                  <div class="hero-metric-value">UPI &amp; Cash</div>
+                  <div class="hero-metric-label">Razorpay or pay on collection</div>
+                </div>
               </div>
+            </div>
 
-              <h3 style="font-size: 1.5rem; margin-bottom: var(--space-2);">For Students</h3>
-              <p class="role-panel-lead">
-                Order between classes, keep your cart synced across refreshes, and step up to the pickup window only when your dish is plated.
+            <div class="hero-gallery">
+              <div class="hero-photo-primary">
+                <img
+                  src="assets/images/food-paneer-roll.jpg"
+                  width="720"
+                  height="760"
+                  alt="Char-grilled paneer tikka wrapped inside crisp laccha paratha with mint chutney"
+                  fetchpriority="high"
+                >
+              </div>
+              <div class="hero-photo-side">
+                <div class="hero-photo-secondary">
+                  <img
+                    src="assets/images/food-masala-dosa.jpg"
+                    width="480"
+                    height="360"
+                    alt="Crisp South Indian masala dosa with sambar and coconut chutney"
+                  >
+                </div>
+                <div class="hero-photo-secondary">
+                  <img
+                    src="assets/images/food-cold-coffee.jpg"
+                    width="480"
+                    height="360"
+                    alt="Iced espresso cold coffee brewed fresh in the campus cafe"
+                  >
+                </div>
+              </div>
+              <div class="hero-caption-strip">
+                <span>Central Canteen Kitchen &bull; Freshly plated every lecture break</span>
+                <span class="hero-caption-token">TOKEN C102 &bull; DELIVERY 20:00</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="categories-preview" class="section-block section-block--paper">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2>Six kitchen stations, ordered ahead</h2>
+                <p class="section-lead">
+                  Every station publishes real-time dish availability directly from the canteen catalog.
+                </p>
+              </div>
+              <div class="section-head-actions">
+                <span class="section-index-tag">INDEX 01</span>
+                <a class="btn btn-secondary btn-sm" href="login.html">
+                  <span>View Live Catalog</span>
+                  <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
+            <div class="categories-editorial-grid">
+              <a class="cat-tile cat-tile--wide" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-masala-dosa.jpg" alt="South Indian Masala Dosa and breakfast plates" width="640" height="400">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Breakfast</div>
+                    <div class="cat-tile-desc">Crispy masala dosa, kanda poha &amp; morning plates</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+
+              <a class="cat-tile cat-tile--wide" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-veg-thali.jpg" alt="Full North Indian Campus Veg Thali meal" width="640" height="400">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Meals</div>
+                    <div class="cat-tile-desc">Complete campus veg thali &amp; chole bhature combos</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+
+              <a class="cat-tile" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-samosa-platter.jpg" alt="Punjabi samosas with tamarind and mint chutneys" width="480" height="360">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Snacks</div>
+                    <div class="cat-tile-desc">Crisp samosas, Mumbai vada pav &amp; tea-time bites</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+
+              <a class="cat-tile" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-veg-burger.jpg" alt="Toasted burger and grilled paneer wraps" width="480" height="360">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Fast Food</div>
+                    <div class="cat-tile-desc">Paneer tikka kathi rolls &amp; grilled burgers</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+
+              <a class="cat-tile" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-cold-coffee.jpg" alt="Chilled cold coffee and mango lassi" width="480" height="360">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Beverages</div>
+                    <div class="cat-tile-desc">Cold coffee frappe, mango lassi &amp; masala chai</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+
+              <a class="cat-tile" href="login.html">
+                <div class="cat-tile-media">
+                  <img class="cat-tile-img" src="assets/images/food-gulab-jamun.jpg" alt="Warm saffron gulab jamun dessert bowl" width="480" height="360">
+                </div>
+                <div class="cat-tile-meta">
+                  <div>
+                    <div class="cat-tile-title">Desserts</div>
+                    <div class="cat-tile-desc">Warm khoya gulab jamun &amp; sweet finishes</div>
+                  </div>
+                  <i class="cat-tile-arrow" data-lucide="arrow-up-right" aria-hidden="true"></i>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="how-it-works" class="section-block">
+          <div class="container how-ledger-layout">
+            <div>
+              <div style="margin-bottom: var(--space-3);">
+                <span class="section-index-tag">INDEX 02</span>
+              </div>
+              <h2>From lecture hall to hot meal in three steps</h2>
+              <p class="section-lead">
+                CampusBite separates first-time email OTP onboarding from daily password sign-in, then routes every confirmed order to kitchen preparation.
               </p>
             </div>
 
-            <ul class="role-feature-list">
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Counter pickup with sequential server-issued order tokens (<span class="mono">C101+</span>)</span>
-              </li>
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Pay online via Razorpay or Cash at Counter upon collection</span>
-              </li>
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Downloadable PDF digital receipts &amp; live pickup readiness alerts</span>
-              </li>
-            </ul>
-
-            <div>
-              <a class="btn btn-secondary btn-full" href="register.html?role=student">
-                <span>Register as Student</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-              </a>
-            </div>
-          </article>
-
-          <article class="role-panel role-panel--teacher">
-            <div>
-              <div class="role-specimen" style="margin-bottom: var(--space-5);">
+            <ol class="how-ledger-list">
+              <li class="how-ledger-item">
+                <span class="how-step-num">01</span>
                 <div>
-                  <span style="display: block; font-size: 0.78rem; color: var(--text-muted);">CS Staffroom, Block B</span>
-                  <strong class="role-specimen-title">Faculty Desk Delivery</strong>
+                  <h3 class="how-step-title">Verify college account</h3>
+                  <p class="how-step-desc">Students and teachers verify their college email once via a 6-digit Brevo OTP, complete their Roll Number or Teacher ID profile, and set a password for instant future sign-ins.</p>
                 </div>
-                <span class="role-specimen-code">20:00</span>
-              </div>
+              </li>
+              <li class="how-ledger-item">
+                <span class="how-step-num">02</span>
+                <div>
+                  <h3 class="how-step-title">Browse food and place an order</h3>
+                  <p class="how-step-desc">Search available dishes by category, prep time, or price, build a persistent database-synced cart, and confirm using Razorpay (UPI, QR, cards, net banking) or cash.</p>
+                </div>
+              </li>
+              <li class="how-ledger-item">
+                <span class="how-step-num">03</span>
+                <div>
+                  <h3 class="how-step-title">Track order and collect it or receive delivery</h3>
+                  <p class="how-step-desc">Watch real-time kitchen status updates—walk up when your sequential counter token calls Ready for Pickup, or follow the 20-minute countdown to your faculty cabin.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
 
-              <h3 style="font-size: 1.5rem; margin-bottom: var(--space-2);">For Teachers &amp; Faculty</h3>
-              <p style="color: var(--text-secondary);">
-                Zero counter waiting between lectures. Every teacher order is automatically dispatched by canteen staff to your cabin or staffroom.
+        <section id="role-experience" class="section-block section-block--sage">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2>Built for how students &amp; teachers spend their break</h2>
+                <p class="section-lead">
+                  One shared canteen menu, tailored strictly at fulfillment and tracking based on your verified campus role.
+                </p>
+              </div>
+              <span class="section-index-tag">INDEX 03</span>
+            </div>
+
+            <div class="role-split-grid">
+              <article class="role-panel role-panel--student">
+                <div>
+                  <div class="role-specimen">
+                    <div>
+                      <span class="role-specimen-caption">Student Counter Fulfillment</span>
+                      <strong class="role-specimen-title">Counter Pickup Token</strong>
+                    </div>
+                    <span class="role-specimen-code">C102</span>
+                  </div>
+
+                  <h3 style="font-size: 1.5rem; margin-bottom: var(--space-2);">For Students</h3>
+                  <p class="role-panel-lead">
+                    Order between classes, keep your cart synced across refreshes, and step up to the pickup window only when your dish is plated.
+                  </p>
+                </div>
+
+                <ul class="role-feature-list">
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Counter pickup with sequential server-issued order tokens (<span class="mono">C101+</span>)</span>
+                  </li>
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Pay online via Razorpay or Cash at Counter upon collection</span>
+                  </li>
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Downloadable PDF digital receipts &amp; live pickup readiness alerts</span>
+                  </li>
+                </ul>
+
+                <div>
+                  <a class="btn btn-primary btn-full" href="register.html?role=student">
+                    <span>Register as Student</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </article>
+
+              <article class="role-panel role-panel--teacher">
+                <div>
+                  <div class="role-specimen">
+                    <div>
+                      <span class="role-specimen-caption">CS Staffroom, Block B</span>
+                      <strong class="role-specimen-title">Faculty Desk Delivery</strong>
+                    </div>
+                    <span class="role-specimen-code">20:00</span>
+                  </div>
+
+                  <h3 style="font-size: 1.5rem; margin-bottom: var(--space-2);">For Teachers &amp; Faculty</h3>
+                  <p class="role-panel-lead">
+                    Zero counter waiting between lectures. Every teacher order is automatically dispatched by canteen staff to your cabin or staffroom.
+                  </p>
+                </div>
+
+                <ul class="role-feature-list">
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Save your classroom, cabin, or department staffroom delivery spot</span>
+                  </li>
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Server-timestamped 20-minute delivery countdown that survives page reloads</span>
+                  </li>
+                  <li>
+                    <i data-lucide="check" aria-hidden="true"></i>
+                    <span>Pay via Razorpay Checkout or Cash on Delivery directly to staff</span>
+                  </li>
+                </ul>
+
+                <div>
+                  <a class="btn btn-pine btn-full" href="register.html?role=teacher">
+                    <span>Register as Teacher</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section id="live-menu-preview" class="section-block section-block--paper">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2>Today&rsquo;s menu highlights</h2>
+                <p class="section-lead">
+                  Live dish pricing and kitchen stock straight from Supabase PostgreSQL. Sign in to add items to your cart.
+                </p>
+              </div>
+              <div class="section-head-actions">
+                <span class="section-index-tag">INDEX 04</span>
+                <a class="btn btn-primary" href="login.html">
+                  <span>Sign In to Order</span>
+                  <i data-lucide="arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+
+            <div id="preview-menu-grid" class="preview-menu-grid" aria-live="polite"></div>
+
+            <div id="preview-empty-state" class="empty-state" hidden>
+              <div class="empty-icon-wrap">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+              </div>
+              <h3>Live Menu Unavailable</h3>
+              <p id="preview-empty-msg" style="color: var(--text-secondary); max-width: 48ch;">
+                Configure your Supabase project in <code>js/config.js</code> and run the SQL migrations to display live canteen items here.
               </p>
             </div>
+          </div>
+        </section>
 
-            <ul class="role-feature-list">
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Save your classroom, cabin, or department staffroom delivery spot</span>
-              </li>
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Server-timestamped 20-minute delivery countdown that survives page reloads</span>
-              </li>
-              <li>
-                <i data-lucide="check" aria-hidden="true"></i>
-                <span>Pay via Razorpay Checkout or Cash on Delivery directly to staff</span>
-              </li>
-            </ul>
+        <section id="benefits" class="section-block">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <h2>Engineered for server authority &amp; campus reliability</h2>
+                <p class="section-lead">
+                  Every verification code, price lookup, token number, countdown timestamp, and payment capture is enforced server-side.
+                </p>
+              </div>
+              <span class="section-index-tag">INDEX 05</span>
+            </div>
 
+            <div class="benefits-ledger">
+              <div class="benefit-column">
+                <div class="benefit-title-row">
+                  <i class="benefit-inline-icon" data-lucide="mail-check" aria-hidden="true"></i>
+                  <h3>Verified Campus Accounts</h3>
+                </div>
+                <p style="color: var(--ink-secondary); font-size: 0.92rem;">
+                  6-digit Brevo OTP verification on registration prevents duplicate Roll Numbers and Teacher IDs while supporting password login afterward.
+                </p>
+              </div>
+
+              <div class="benefit-column">
+                <div class="benefit-title-row">
+                  <i class="benefit-inline-icon" data-lucide="shield-check" aria-hidden="true"></i>
+                  <h3>Row Level Security &amp; Tokens</h3>
+                </div>
+                <p style="color: var(--ink-secondary); font-size: 0.92rem;">
+                  PostgreSQL RLS isolates user orders and profiles while backend APIs recompute order subtotals and sequential tokens counter-side.
+                </p>
+              </div>
+
+              <div class="benefit-column">
+                <div class="benefit-title-row">
+                  <i class="benefit-inline-icon" data-lucide="credit-card" aria-hidden="true"></i>
+                  <h3>Razorpay &amp; PDF Records</h3>
+                </div>
+                <p style="color: var(--ink-secondary); font-size: 0.92rem;">
+                  Cryptographic HMAC signature verification, Razorpay payment webhooks, and instant printable/downloadable PDF digital receipts.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container">
+          <div class="footer-grid">
             <div>
-              <a class="btn btn-wine btn-full" href="register.html?role=teacher">
-                <span>Register as Teacher</span>
-                <i data-lucide="arrow-right" aria-hidden="true"></i>
-              </a>
+              <div class="footer-brand-title">CampusBite — Saffron Kitchen</div>
+              <p class="footer-text">
+                Pre-ordering, counter token dispatch, and faculty room delivery engineered for break-time speed across campus.
+              </p>
             </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="live-menu-preview" class="section-block section-block--paper">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Today&rsquo;s menu highlights</h2>
-            <p class="section-lead">
-              Live dish pricing and kitchen stock straight from Supabase PostgreSQL. Sign in to add items to your cart.
-            </p>
-          </div>
-          <a class="btn btn-secondary" href="login.html">
-            <span>Sign In to Order</span>
-            <i data-lucide="arrow-right" aria-hidden="true"></i>
-          </a>
-        </div>
-
-        <div id="preview-menu-grid" class="preview-menu-grid" aria-live="polite"></div>
-
-        <div id="preview-empty-state" class="empty-state" hidden>
-          <div class="empty-icon-wrap">
-            <i data-lucide="utensils" aria-hidden="true"></i>
-          </div>
-          <h3>Live Menu Unavailable</h3>
-          <p id="preview-empty-msg" style="color: var(--text-secondary); max-width: 48ch;">
-            Configure your Supabase project in <code>js/config.js</code> and run the SQL migrations to display live canteen items here.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <section id="benefits" class="section-block">
-      <div class="container">
-        <div class="section-head">
-          <div>
-            <h2>Engineered for server authority &amp; campus reliability</h2>
-            <p class="section-lead">
-              Every verification code, price lookup, token number, countdown timestamp, and payment capture is enforced server-side.
-            </p>
-          </div>
-        </div>
-
-        <div class="benefits-ledger">
-          <div class="benefit-column">
-            <div class="benefit-title-row">
-              <i class="benefit-inline-icon" data-lucide="mail-check" aria-hidden="true"></i>
-              <h3>Verified Campus Accounts</h3>
+            <div>
+              <div class="footer-heading">Portals</div>
+              <ul class="footer-links">
+                <li><a href="register.html?role=student">Student Registration</a></li>
+                <li><a href="register.html?role=teacher">Teacher Registration</a></li>
+                <li><a href="login.html">Member Sign In</a></li>
+              </ul>
             </div>
-            <p style="color: var(--text-secondary); font-size: 0.92rem;">
-              6-digit Brevo OTP verification on registration prevents duplicate Roll Numbers and Teacher IDs while supporting password login afterward.
-            </p>
-          </div>
-
-          <div class="benefit-column">
-            <div class="benefit-title-row">
-              <i class="benefit-inline-icon" data-lucide="shield-check" aria-hidden="true"></i>
-              <h3>Row Level Security &amp; Tokens</h3>
+            <div>
+              <div class="footer-heading">Orders &amp; Receipts</div>
+              <ul class="footer-links">
+                <li><a href="order-tracking.html">Live Order Tracking</a></li>
+                <li><a href="order-history.html">Order History</a></li>
+                <li><a href="cart.html">View Cart</a></li>
+              </ul>
             </div>
-            <p style="color: var(--text-secondary); font-size: 0.92rem;">
-              PostgreSQL RLS isolates user orders and profiles while backend APIs recompute order subtotals and sequential tokens counter-side.
-            </p>
           </div>
-
-          <div class="benefit-column">
-            <div class="benefit-title-row">
-              <i class="benefit-inline-icon" data-lucide="credit-card" aria-hidden="true"></i>
-              <h3>Razorpay &amp; PDF Records</h3>
-            </div>
-            <p style="color: var(--text-secondary); font-size: 0.92rem;">
-              Cryptographic HMAC signature verification, Razorpay payment webhooks, and instant printable/downloadable PDF digital receipts.
-            </p>
+          <div class="footer-bottom">
+            <span>&copy; 2026 CampusBite College Canteen Management System</span>
+            <span>Secured by Supabase Auth, RLS &amp; Razorpay</span>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="footer-brand-title">CampusBite College Canteen</div>
-          <p class="footer-text">
-            Pre-ordering, counter token dispatch, and faculty room delivery engineered for break-time speed across campus.
-          </p>
-        </div>
-        <div>
-          <div class="footer-heading">Portals</div>
-          <ul class="footer-links">
-            <li><a href="register.html?role=student">Student Registration</a></li>
-            <li><a href="register.html?role=teacher">Teacher Registration</a></li>
-            <li><a href="login.html">Member Sign In</a></li>
-          </ul>
-        </div>
-        <div>
-          <div class="footer-heading">Orders &amp; Receipts</div>
-          <ul class="footer-links">
-            <li><a href="order-tracking.html">Live Order Tracking</a></li>
-            <li><a href="order-history.html">Order History</a></li>
-            <li><a href="cart.html">View Cart</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>&copy; 2026 CampusBite College Canteen Management System</span>
-        <span>Secured by Supabase Auth, RLS &amp; Razorpay</span>
-      </div>
+      </footer>
     </div>
-  </footer>
+  </div>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
   <template id="tpl-preview-dish">
     <article class="surface-card preview-dish-card">
       <div class="preview-dish-img-wrap">
-        <img class="preview-dish-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300" loading="lazy">
+        <img class="preview-dish-img" data-slot="image" src="assets/images/food-placeholder.svg" alt="" width="400" height="300">
       </div>
       <div class="preview-dish-body">
         <div class="preview-dish-top">

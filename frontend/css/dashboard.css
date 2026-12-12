@@ -1,12 +1,12 @@
 /* ==========================================================================
-   CampusBite — Student & Teacher Portals + Editorial Food Cards + Details
+   CampusBite — Saffron Kitchen Customer Dashboards & Food Details
    ========================================================================== */
 
 .dashboard-page {
   padding: var(--space-6) 0 var(--space-12);
 }
 
-/* Role Hero Banners (No decorative kickers) */
+/* Role Hero Banners (Turmeric-Gold for Students, Dark Espresso for Faculty) */
 .welcome-banner {
   display: flex;
   flex-wrap: wrap;
@@ -14,16 +14,16 @@
   justify-content: space-between;
   gap: var(--space-5);
   padding: var(--space-6) var(--space-8);
-  border-radius: var(--radius-lg);
-  background-color: var(--brand-pine);
-  color: var(--text-inverse);
-  border: 1px solid var(--brand-pine);
+  border-radius: var(--radius-md);
+  background-color: var(--turmeric-gold);
+  color: var(--ink-espresso);
+  border: 1.5px solid var(--border-ink);
   margin-bottom: var(--space-6);
 }
 
 .welcome-banner--teacher {
-  background-color: var(--ink-deep);
-  border-color: var(--ink-deep);
+  background-color: var(--espresso-dark);
+  color: var(--parchment-light);
 }
 
 .welcome-banner-copy {
@@ -34,10 +34,14 @@
 }
 
 .welcome-banner h1 {
-  color: #fffefa;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.55rem, 2.5vw, 2.2rem);
+  font-weight: 800;
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  color: var(--ink-espresso);
+}
+
+.welcome-banner--teacher h1 {
+  color: var(--parchment-light);
 }
 
 .welcome-meta {
@@ -47,7 +51,12 @@
   gap: var(--space-3);
   margin-top: var(--space-1);
   font-size: 0.9rem;
-  color: rgba(255, 254, 250, 0.84);
+  font-weight: 600;
+  color: var(--ink-espresso);
+}
+
+.welcome-banner--teacher .welcome-meta {
+  color: rgba(255, 249, 238, 0.88);
 }
 
 .welcome-pill {
@@ -55,18 +64,20 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background-color: rgba(255, 254, 250, 0.14);
-  border: 1px solid rgba(255, 254, 250, 0.22);
-  color: #fffefa;
+  border-radius: var(--radius-xs);
+  background-color: var(--espresso-dark);
+  border: 1.5px solid var(--border-ink);
+  color: var(--turmeric-gold);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 500;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .welcome-pill--delivery {
-  background-color: var(--accent);
-  border-color: var(--accent);
+  background-color: var(--turmeric-gold);
+  color: var(--ink-espresso);
 }
 
 .welcome-actions {
@@ -76,16 +87,16 @@
   align-items: center;
 }
 
-/* Delivery Location Panel (Teacher Portal — Sage/Wine editorial treatment) */
+/* Delivery Location Panel (Teacher Portal) */
 .delivery-bar {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
   margin-bottom: var(--space-6);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
+  background-color: var(--parchment-mid);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-md);
 }
 
 .delivery-bar-top {
@@ -103,12 +114,12 @@
 }
 
 .delivery-bar-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-sm);
-  background-color: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-xs);
+  background-color: var(--saffron-chili);
+  border: 1.5px solid var(--border-ink);
+  color: var(--parchment-light);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -134,33 +145,32 @@
   align-items: center;
   gap: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1.5px solid var(--border-ink);
 }
 
 .delivery-preset-chip {
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-canvas);
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-ink);
+  background-color: var(--parchment-light);
   font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .delivery-preset-chip:hover {
-  background-color: var(--bg-sage);
-  color: var(--brand-pine);
-  border-color: var(--brand-pine);
+  background-color: var(--turmeric-gold);
 }
 
 /* Discovery & Filter Toolbar */
 .menu-discovery-bar {
   padding: var(--space-3);
   margin-bottom: var(--space-4);
+  background-color: var(--parchment-mid);
   display: grid;
   grid-template-columns: 1.5fr auto auto;
   gap: var(--space-3);
@@ -176,7 +186,7 @@
 .search-input-icon {
   position: absolute;
   left: 14px;
-  color: var(--text-muted);
+  color: var(--ink-muted);
   pointer-events: none;
   width: 18px;
   height: 18px;
@@ -192,12 +202,12 @@
   gap: var(--space-2);
   min-height: 44px;
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-ink);
   border-radius: var(--input-radius);
-  background-color: var(--bg-surface);
+  background-color: var(--parchment-light);
   font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-primary);
+  font-weight: 700;
+  color: var(--ink-espresso);
   cursor: pointer;
   white-space: nowrap;
 }
@@ -205,10 +215,10 @@
 .availability-toggle input {
   width: 17px;
   height: 17px;
-  accent-color: var(--brand-pine);
+  accent-color: var(--saffron-chili);
 }
 
-/* Rectilinear Editorial Category Filters */
+/* Sharp 4px Rectilinear Architectural Category Filters (Zero Pills) */
 .category-pills-row {
   display: flex;
   flex-wrap: wrap;
@@ -217,29 +227,26 @@
 }
 
 .category-pill {
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 var(--space-4);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-hairline);
-  background-color: var(--bg-surface);
-  color: var(--text-secondary);
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-ink);
+  background-color: var(--parchment-light);
+  color: var(--ink-espresso);
   font-family: var(--font-sans);
   font-size: 0.86rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .category-pill:hover {
-  background-color: var(--bg-subtle);
-  color: var(--text-primary);
-  border-color: var(--border-strong);
+  background-color: var(--turmeric-gold);
 }
 
 .category-pill[aria-pressed="true"] {
-  background-color: var(--brand-pine);
-  border-color: var(--brand-pine);
-  color: var(--text-inverse);
+  background-color: var(--saffron-chili);
+  color: var(--parchment-light);
 }
 
 .menu-section {
@@ -252,30 +259,35 @@
   justify-content: space-between;
   gap: var(--space-3);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-hairline);
+  border-bottom: 1.5px solid var(--border-ink);
   margin-bottom: var(--space-5);
 }
 
-/* Multi-Column Responsive Food Grid */
+/* Multi-Column Responsive Food Grid inside Workspace */
 .food-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-5);
 }
 
-/* Food-First Editorial Menu Card (zero photo overlays) */
+@media (min-width: 1520px) {
+  .food-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Food-First Crisp Editorial Card (Uncovered Edge-to-Edge Photo) */
 .food-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+  border-radius: var(--radius-md);
+  background-color: var(--parchment-light);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .food-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-sm);
-  border-color: var(--border-strong);
+  background-color: var(--parchment-mid);
 }
 
 .food-card--soldout {
@@ -283,22 +295,22 @@
 }
 
 .food-card--soldout .food-card-img {
-  filter: grayscale(55%);
+  filter: grayscale(65%);
 }
 
 .food-card-media {
   position: relative;
   display: block;
   overflow: hidden;
-  background-color: var(--bg-subtle);
-  border-bottom: 1px solid var(--border-hairline);
+  background-color: var(--parchment-deep);
+  border-bottom: 1.5px solid var(--border-ink);
 }
 
 .food-card-img {
   width: 100%;
   aspect-ratio: 4 / 3;
   object-fit: cover;
-  transition: transform 280ms var(--ease-out);
+  transition: transform 260ms var(--ease-out);
 }
 
 .food-card:hover .food-card-img {
@@ -322,9 +334,10 @@
 }
 
 .food-card-cat {
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--saffron-chili);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -339,27 +352,27 @@
 .food-card-title {
   font-family: var(--font-display);
   font-size: 1.08rem;
-  font-weight: 500;
-  color: var(--text-primary);
-  line-height: 1.24;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  line-height: 1.22;
 }
 
 .food-card-title:hover {
-  color: var(--accent);
+  color: var(--saffron-chili);
 }
 
 .food-card-price {
   font-family: var(--font-mono);
   font-size: 1rem;
-  font-weight: 600;
-  color: var(--brand-pine);
+  font-weight: 700;
+  color: var(--saffron-chili);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .food-card-desc {
   font-size: 0.87rem;
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
   line-height: 1.48;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -374,7 +387,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   font-size: 0.78rem;
-  color: var(--text-muted);
+  color: var(--ink-muted);
   padding-top: var(--space-1);
 }
 
@@ -383,13 +396,14 @@
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
+  font-weight: 600;
 }
 
 .diet-indicator {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .diet-square {
@@ -406,7 +420,7 @@
   content: "";
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 1px;
   background-color: var(--success);
 }
 
@@ -416,15 +430,15 @@
   gap: var(--space-2);
   padding-top: var(--space-3);
   margin-top: var(--space-1);
-  border-top: 1px solid var(--border-hairline);
+  border-top: 1.5px solid var(--border-ink);
 }
 
 .qty-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid var(--border-ink);
   border-radius: var(--btn-radius);
-  background-color: var(--bg-canvas);
+  background-color: var(--parchment-mid);
   overflow: hidden;
 }
 
@@ -433,25 +447,24 @@
   height: 40px;
   border: none;
   background: transparent;
-  color: var(--text-primary);
+  color: var(--ink-espresso);
   font-size: 1.05rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .qty-btn:hover:not(:disabled) {
-  background-color: var(--bg-muted);
+  background-color: var(--turmeric-gold);
 }
 
 .qty-value {
   min-width: 28px;
   text-align: center;
   font-family: var(--font-mono);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
@@ -470,11 +483,10 @@
 }
 
 .details-media {
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid var(--border-hairline);
-  background-color: var(--bg-surface);
-  box-shadow: var(--shadow-sm);
+  border: 1.5px solid var(--border-ink);
+  background-color: var(--parchment-deep);
 }
 
 .details-media img {
@@ -496,15 +508,15 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-4) 0;
-  border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
+  border-top: 1.5px solid var(--border-ink);
+  border-bottom: 1.5px solid var(--border-ink);
 }
 
 .details-price {
   font-family: var(--font-mono);
   font-size: 1.85rem;
-  font-weight: 600;
-  color: var(--brand-pine);
+  font-weight: 700;
+  color: var(--saffron-chili);
   font-variant-numeric: tabular-nums;
 }
 
@@ -516,13 +528,7 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1200px) {
-  .food-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .food-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -543,7 +549,6 @@
 
   .welcome-banner {
     padding: var(--space-5);
-    border-radius: var(--radius-md);
     margin-bottom: var(--space-5);
   }
 

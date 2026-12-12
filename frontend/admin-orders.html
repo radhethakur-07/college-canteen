@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Order Management — CampusBite Admin</title>
+  <title>Order Management — CampusBite Saffron Kitchen Admin</title>
   <meta name="description" content="Manage incoming student pickup tokens and teacher deliveries, collect COD payments, and inspect the audit trail.">
-  <meta name="theme-color" content="#1D211E">
+  <meta name="theme-color" content="#333029">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -13,131 +13,204 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="admin-dashboard.html">
-        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
-        <span>
-          CampusBite
-          <span class="brand-subtitle">Canteen Admin Console</span>
-        </span>
-      </a>
+  <div class="kitchen-shell">
+    <aside class="ledger-rail" aria-label="Admin Operations Rail">
+      <div class="ledger-rail-top">
+        <a class="rail-brand-lockup" href="admin-dashboard.html">
+          <img class="rail-brand-mark" src="assets/icons/logo.svg" width="56" height="56" alt="CampusBite Saffron Kitchen logo">
+          <span class="rail-brand-text">
+            <span class="rail-brand-wordmark">Campus<br>Bite</span>
+            <span class="rail-brand-sub">Admin Operations</span>
+          </span>
+        </a>
 
-      <div class="header-actions">
-        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
-        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
-          <i data-lucide="log-out" aria-hidden="true"></i>
-          <span>Logout</span>
-        </button>
+        <section class="rail-status-block" aria-label="Queue Dispatch Status">
+          <div class="rail-status-head">
+            <span class="rail-status-flag">
+              <span class="rail-status-square" aria-hidden="true"></span>
+              <span>Queue Live</span>
+            </span>
+            <span class="rail-status-code">FULFILL</span>
+          </div>
+          <div class="rail-status-rows">
+            <div class="rail-status-row">
+              <span>Stages</span>
+              <strong>3 STEP FLOW</strong>
+            </div>
+            <div class="rail-status-row">
+              <span>COD Cash</span>
+              <strong>TRACKED</strong>
+            </div>
+          </div>
+        </section>
+
+        <div>
+          <div class="rail-nav-label">Operations Modules</div>
+          <nav class="rail-nav" aria-label="Admin Navigation">
+            <a class="rail-nav-link" href="admin-dashboard.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                <span>Overview</span>
+              </span>
+              <span class="rail-nav-index">01</span>
+            </a>
+            <a class="rail-nav-link" href="admin-orders.html" aria-current="page">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                <span>Order &amp; Payments</span>
+              </span>
+              <span class="rail-nav-index">02</span>
+            </a>
+            <a class="rail-nav-link" href="admin-menu.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+                <span>Food Catalog</span>
+              </span>
+              <span class="rail-nav-index">03</span>
+            </a>
+            <a class="rail-nav-link" href="admin-users.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Users Directory</span>
+              </span>
+              <span class="rail-nav-index">04</span>
+            </a>
+          </nav>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <div class="admin-shell">
-    <aside class="admin-sidebar" aria-label="Admin Navigation">
-      <div class="admin-nav-group">
-        <span class="admin-nav-group-label">Operations</span>
-        <nav class="admin-sidebar-nav">
-          <a class="admin-nav-link" href="admin-dashboard.html">
-            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
-            <span>Overview</span>
-          </a>
-          <a class="admin-nav-link" href="admin-orders.html" aria-current="page">
-            <i data-lucide="clipboard-list" aria-hidden="true"></i>
-            <span>Order &amp; Payments</span>
-          </a>
-          <a class="admin-nav-link" href="admin-menu.html">
-            <i data-lucide="utensils" aria-hidden="true"></i>
-            <span>Food Catalog</span>
-          </a>
-          <a class="admin-nav-link" href="admin-users.html">
-            <i data-lucide="users" aria-hidden="true"></i>
-            <span>Users Directory</span>
-          </a>
-        </nav>
+      <div class="rail-foot-box">
+        <strong>Audit Recorded</strong>
+        <span>Every fulfillment stage and COD cash settlement writes an immutable log row.</span>
       </div>
     </aside>
 
-    <main id="main-content" class="admin-content">
-      <div class="admin-page-head">
-        <div>
-          <h1>Live Order Queue &amp; Fulfillment</h1>
-          <p style="color: var(--text-secondary);">Search by token (e.g. C102), advance pickup/delivery statuses, and mark COD cash collected.</p>
-        </div>
-        <button id="refresh-orders-btn" class="btn btn-secondary btn-sm" type="button">
-          <i data-lucide="refresh-cw" aria-hidden="true"></i>
-          <span>Refresh Queue</span>
-        </button>
-      </div>
+    <div class="ledger-workspace">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="workspace-ledger-title">
+            <span class="workspace-ledger-tag">QUEUE</span>
+            <span>Order Fulfillment &amp; COD Settlement Ledger</span>
+          </div>
 
-      <div class="admin-toolbar">
-        <div class="admin-toolbar-filters">
-          <div class="admin-search-field">
-            <label class="sr-only" for="orders-search-input">Search orders</label>
-            <input id="orders-search-input" class="input" type="search" placeholder="Search token C102, name, roll/ID…">
-          </div>
-          <div>
-            <label class="sr-only" for="orders-type-filter">Filter fulfillment type</label>
-            <select id="orders-type-filter" class="select">
-              <option value="all">All Types</option>
-              <option value="PICKUP">Student Pickup</option>
-              <option value="DELIVERY">Teacher Delivery</option>
-            </select>
-          </div>
-          <div>
-            <label class="sr-only" for="orders-status-filter">Filter order status</label>
-            <select id="orders-status-filter" class="select">
-              <option value="active">Active Queue</option>
-              <option value="all">All Statuses</option>
-              <option value="ORDER_PLACED">Order Placed</option>
-              <option value="PREPARING">Preparing</option>
-              <option value="READY_FOR_PICKUP">Ready for Pickup</option>
-              <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-              <option value="COLLECTED">Collected</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="CANCELLED">Cancelled</option>
-            </select>
-          </div>
-          <div>
-            <label class="sr-only" for="orders-payment-filter">Filter payment status</label>
-            <select id="orders-payment-filter" class="select">
-              <option value="all">All Payments</option>
-              <option value="PENDING">Pending Cash</option>
-              <option value="PAID">Paid</option>
-            </select>
-          </div>
-          <div>
-            <label class="sr-only" for="orders-date-filter">Filter date range</label>
-            <select id="orders-date-filter" class="select">
-              <option value="all">All Dates</option>
-              <option value="today">Today</option>
-              <option value="7d">Last 7 Days</option>
-            </select>
+          <a class="brand-link" href="admin-dashboard.html">
+            <img class="brand-mark" src="assets/icons/logo.svg" width="40" height="40" alt="CampusBite logo">
+            <span>
+              CampusBite
+              <span class="brand-subtitle">Admin Console</span>
+            </span>
+          </a>
+
+          <div class="header-actions">
+            <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div id="admin-orders-list" class="admin-orders-queue" aria-live="polite"></div>
+      <nav class="admin-mobile-nav" aria-label="Mobile Admin Navigation">
+        <a class="admin-nav-link" href="admin-dashboard.html">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html" aria-current="page">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Orders</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html">
+          <i data-lucide="users" aria-hidden="true"></i>
+          <span>Users</span>
+        </a>
+      </nav>
 
-      <div id="orders-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
-        <div class="empty-icon-wrap">
-          <i data-lucide="clipboard-check" aria-hidden="true"></i>
-        </div>
-        <h2>No matching orders</h2>
-        <p style="color: var(--text-secondary);">Switch the filter to All Statuses or clear your search query.</p>
-      </div>
-
-      <!-- Audit Trail Section -->
-      <section class="surface-card" style="margin-top: var(--space-8); padding: var(--space-6);" aria-labelledby="audit-trail-heading">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
+      <main id="main-content" class="admin-content">
+        <div class="admin-page-head">
           <div>
-            <h2 id="audit-trail-heading">Administrative Audit Trail</h2>
-            <p style="font-size: 0.88rem; color: var(--text-muted);">Immutable log of order updates, cash collections, user status changes, and menu edits.</p>
+            <h1>Live Order Queue &amp; Fulfillment</h1>
+            <p style="color: var(--ink-secondary);">Search by token (e.g. C102), advance pickup/delivery statuses, and mark COD cash collected.</p>
+          </div>
+          <button id="refresh-orders-btn" class="btn btn-secondary btn-sm" type="button">
+            <i data-lucide="refresh-cw" aria-hidden="true"></i>
+            <span>Refresh Queue</span>
+          </button>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-toolbar-filters">
+            <div class="admin-search-field">
+              <label class="sr-only" for="orders-search-input">Search orders</label>
+              <input id="orders-search-input" class="input" type="search" placeholder="Search token C102, name, roll/ID…">
+            </div>
+            <div>
+              <label class="sr-only" for="orders-type-filter">Filter fulfillment type</label>
+              <select id="orders-type-filter" class="select">
+                <option value="all">All Types</option>
+                <option value="PICKUP">Student Pickup</option>
+                <option value="DELIVERY">Teacher Delivery</option>
+              </select>
+            </div>
+            <div>
+              <label class="sr-only" for="orders-status-filter">Filter order status</label>
+              <select id="orders-status-filter" class="select">
+                <option value="active">Active Queue</option>
+                <option value="all">All Statuses</option>
+                <option value="ORDER_PLACED">Order Placed</option>
+                <option value="PREPARING">Preparing</option>
+                <option value="READY_FOR_PICKUP">Ready for Pickup</option>
+                <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
+                <option value="COLLECTED">Collected</option>
+                <option value="DELIVERED">Delivered</option>
+                <option value="CANCELLED">Cancelled</option>
+              </select>
+            </div>
+            <div>
+              <label class="sr-only" for="orders-payment-filter">Filter payment status</label>
+              <select id="orders-payment-filter" class="select">
+                <option value="all">All Payments</option>
+                <option value="PENDING">Pending Cash</option>
+                <option value="PAID">Paid</option>
+              </select>
+            </div>
+            <div>
+              <label class="sr-only" for="orders-date-filter">Filter date range</label>
+              <select id="orders-date-filter" class="select">
+                <option value="all">All Dates</option>
+                <option value="today">Today</option>
+                <option value="7d">Last 7 Days</option>
+              </select>
+            </div>
           </div>
         </div>
-        <div id="audit-log-list" class="audit-log-list"></div>
-      </section>
-    </main>
+
+        <div id="admin-orders-list" class="admin-orders-queue" aria-live="polite"></div>
+
+        <div id="orders-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
+          <div class="empty-icon-wrap">
+            <i data-lucide="clipboard-check" aria-hidden="true"></i>
+          </div>
+          <h2>No matching orders</h2>
+          <p style="color: var(--ink-secondary);">Switch the filter to All Statuses or clear your search query.</p>
+        </div>
+
+        <!-- Audit Trail Section -->
+        <section class="surface-card" style="margin-top: var(--space-8); padding: var(--space-6);" aria-labelledby="audit-trail-heading">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <h2 id="audit-trail-heading">Administrative Audit Trail</h2>
+              <p style="font-size: 0.88rem; color: var(--ink-muted);">Immutable log of order updates, cash collections, user status changes, and menu edits.</p>
+            </div>
+          </div>
+          <div id="audit-log-list" class="audit-log-list"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <dialog id="confirm-dialog" class="app-dialog" aria-labelledby="confirm-title">
@@ -205,7 +278,7 @@
           <span class="order-zone-label">Order Stage:</span>
           <button type="button" class="btn btn-secondary btn-sm" data-action="preparing">1. Preparing</button>
           <button type="button" class="btn btn-pine btn-sm" data-action="ready-or-out">2. Ready</button>
-          <button type="button" class="btn btn-wine btn-sm" data-action="complete">3. Collected</button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="complete">3. Collected</button>
         </div>
 
         <div class="order-utility-zone" data-slot="utility-zone">
@@ -220,9 +293,9 @@
     <div class="audit-log-row">
       <div>
         <strong data-slot="action">ACTION</strong>
-        <span style="color: var(--text-secondary);" data-slot="notes">Notes</span>
+        <span style="color: var(--ink-secondary);" data-slot="notes">Notes</span>
       </div>
-      <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="time">Timestamp</div>
+      <div class="mono" style="font-size: 0.78rem; color: var(--ink-muted);" data-slot="time">Timestamp</div>
     </div>
   </template>
 

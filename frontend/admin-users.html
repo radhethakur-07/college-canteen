@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>User Management — CampusBite Admin</title>
+  <title>User Management — CampusBite Saffron Kitchen Admin</title>
   <meta name="description" content="Manage registered college students and teachers, inspect academic/faculty profiles, order histories, and account access.">
-  <meta name="theme-color" content="#1D211E">
+  <meta name="theme-color" content="#333029">
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -13,112 +13,185 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand-link" href="admin-dashboard.html">
-        <img class="brand-mark" src="assets/icons/logo.svg" width="36" height="36" alt="CampusBite logo">
-        <span>
-          CampusBite
-          <span class="brand-subtitle">Canteen Admin Console</span>
-        </span>
-      </a>
+  <div class="kitchen-shell">
+    <aside class="ledger-rail" aria-label="Admin Operations Rail">
+      <div class="ledger-rail-top">
+        <a class="rail-brand-lockup" href="admin-dashboard.html">
+          <img class="rail-brand-mark" src="assets/icons/logo.svg" width="56" height="56" alt="CampusBite Saffron Kitchen logo">
+          <span class="rail-brand-text">
+            <span class="rail-brand-wordmark">Campus<br>Bite</span>
+            <span class="rail-brand-sub">Admin Operations</span>
+          </span>
+        </a>
 
-      <div class="header-actions">
-        <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
-        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
-          <i data-lucide="log-out" aria-hidden="true"></i>
-          <span>Logout</span>
-        </button>
+        <section class="rail-status-block" aria-label="User Directory Status">
+          <div class="rail-status-head">
+            <span class="rail-status-flag">
+              <span class="rail-status-square" aria-hidden="true"></span>
+              <span>Member Gate</span>
+            </span>
+            <span class="rail-status-code">VERIFIED</span>
+          </div>
+          <div class="rail-status-rows">
+            <div class="rail-status-row">
+              <span>Role Guard</span>
+              <strong>RLS LOCKED</strong>
+            </div>
+            <div class="rail-status-row">
+              <span>Suspension</span>
+              <strong>IMMEDIATE</strong>
+            </div>
+          </div>
+        </section>
+
+        <div>
+          <div class="rail-nav-label">Operations Modules</div>
+          <nav class="rail-nav" aria-label="Admin Navigation">
+            <a class="rail-nav-link" href="admin-dashboard.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+                <span>Overview</span>
+              </span>
+              <span class="rail-nav-index">01</span>
+            </a>
+            <a class="rail-nav-link" href="admin-orders.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="clipboard-list" aria-hidden="true"></i>
+                <span>Order &amp; Payments</span>
+              </span>
+              <span class="rail-nav-index">02</span>
+            </a>
+            <a class="rail-nav-link" href="admin-menu.html">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="utensils" aria-hidden="true"></i>
+                <span>Food Catalog</span>
+              </span>
+              <span class="rail-nav-index">03</span>
+            </a>
+            <a class="rail-nav-link" href="admin-users.html" aria-current="page">
+              <span class="rail-nav-link-inner">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Users Directory</span>
+              </span>
+              <span class="rail-nav-index">04</span>
+            </a>
+          </nav>
+        </div>
       </div>
-    </div>
-  </header>
 
-  <div class="admin-shell">
-    <aside class="admin-sidebar" aria-label="Admin Navigation">
-      <div class="admin-nav-group">
-        <span class="admin-nav-group-label">Operations</span>
-        <nav class="admin-sidebar-nav">
-          <a class="admin-nav-link" href="admin-dashboard.html">
-            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
-            <span>Overview</span>
-          </a>
-          <a class="admin-nav-link" href="admin-orders.html">
-            <i data-lucide="clipboard-list" aria-hidden="true"></i>
-            <span>Order &amp; Payments</span>
-          </a>
-          <a class="admin-nav-link" href="admin-menu.html">
-            <i data-lucide="utensils" aria-hidden="true"></i>
-            <span>Food Catalog</span>
-          </a>
-          <a class="admin-nav-link" href="admin-users.html" aria-current="page">
-            <i data-lucide="users" aria-hidden="true"></i>
-            <span>Users Directory</span>
-          </a>
-        </nav>
+      <div class="rail-foot-box">
+        <strong>Account Governance</strong>
+        <span>Inspect individual order ledgers and toggle active portal access cleanly.</span>
       </div>
     </aside>
 
-    <main id="main-content" class="admin-content">
-      <div class="admin-page-head">
-        <div>
-          <h1>Registered Users Directory</h1>
-          <p style="color: var(--text-secondary);">Search students and teachers, inspect order histories, or disable/reactivate accounts.</p>
-        </div>
-        <span id="users-count-badge" class="badge badge-neutral">0 users</span>
-      </div>
+    <div class="ledger-workspace">
+      <header class="site-header">
+        <div class="container header-inner">
+          <div class="workspace-ledger-title">
+            <span class="workspace-ledger-tag">DIRECTORY</span>
+            <span>Registered Students &amp; Faculty Governance</span>
+          </div>
 
-      <div class="admin-toolbar">
-        <div class="admin-toolbar-filters">
-          <div class="admin-search-field">
-            <label class="sr-only" for="users-search-input">Search users</label>
-            <input id="users-search-input" class="input" type="search" placeholder="Search name, email, roll no, or teacher ID…">
-          </div>
-          <div>
-            <label class="sr-only" for="users-role-filter">Filter by role</label>
-            <select id="users-role-filter" class="select">
-              <option value="all">All Roles</option>
-              <option value="student">Students Only</option>
-              <option value="teacher">Teachers Only</option>
-            </select>
-          </div>
-          <div>
-            <label class="sr-only" for="users-status-filter">Filter by status</label>
-            <select id="users-status-filter" class="select">
-              <option value="all">All Statuses</option>
-              <option value="active">Active Only</option>
-              <option value="disabled">Disabled Only</option>
-            </select>
+          <a class="brand-link" href="admin-dashboard.html">
+            <img class="brand-mark" src="assets/icons/logo.svg" width="40" height="40" alt="CampusBite logo">
+            <span>
+              CampusBite
+              <span class="brand-subtitle">Admin Console</span>
+            </span>
+          </a>
+
+          <div class="header-actions">
+            <span id="admin-identity-badge" class="badge badge-pine">Administrator</span>
+            <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="log-out" aria-hidden="true"></i>
+              <span>Logout</span>
+            </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <div class="surface-card table-card responsive-table-card">
-        <div class="table-scroll">
-          <table class="data-table responsive-admin-table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Role</th>
-                <th>Roll No / Teacher ID</th>
-                <th>Department / Course</th>
-                <th>Contact</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="users-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="users-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
-        <div class="empty-icon-wrap">
+      <nav class="admin-mobile-nav" aria-label="Mobile Admin Navigation">
+        <a class="admin-nav-link" href="admin-dashboard.html">
+          <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+          <span>Overview</span>
+        </a>
+        <a class="admin-nav-link" href="admin-orders.html">
+          <i data-lucide="clipboard-list" aria-hidden="true"></i>
+          <span>Orders</span>
+        </a>
+        <a class="admin-nav-link" href="admin-menu.html">
+          <i data-lucide="utensils" aria-hidden="true"></i>
+          <span>Catalog</span>
+        </a>
+        <a class="admin-nav-link" href="admin-users.html" aria-current="page">
           <i data-lucide="users" aria-hidden="true"></i>
+          <span>Users</span>
+        </a>
+      </nav>
+
+      <main id="main-content" class="admin-content">
+        <div class="admin-page-head">
+          <div>
+            <h1>Registered Users Directory</h1>
+            <p style="color: var(--ink-secondary);">Search students and teachers, inspect order histories, or disable/reactivate accounts.</p>
+          </div>
+          <span id="users-count-badge" class="badge badge-neutral">0 users</span>
         </div>
-        <h2>No matching users</h2>
-        <p style="color: var(--text-secondary);">Try clearing your search or changing the role filter.</p>
-      </div>
-    </main>
+
+        <div class="admin-toolbar">
+          <div class="admin-toolbar-filters">
+            <div class="admin-search-field">
+              <label class="sr-only" for="users-search-input">Search users</label>
+              <input id="users-search-input" class="input" type="search" placeholder="Search name, email, roll no, or teacher ID…">
+            </div>
+            <div>
+              <label class="sr-only" for="users-role-filter">Filter by role</label>
+              <select id="users-role-filter" class="select">
+                <option value="all">All Roles</option>
+                <option value="student">Students Only</option>
+                <option value="teacher">Teachers Only</option>
+              </select>
+            </div>
+            <div>
+              <label class="sr-only" for="users-status-filter">Filter by status</label>
+              <select id="users-status-filter" class="select">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="disabled">Disabled Only</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-card table-card responsive-table-card">
+          <div class="table-scroll">
+            <table class="data-table responsive-admin-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Role</th>
+                  <th>Roll No / Teacher ID</th>
+                  <th>Department / Course</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="users-empty-state" class="empty-state" style="margin-top: var(--space-5);" hidden>
+          <div class="empty-icon-wrap">
+            <i data-lucide="users" aria-hidden="true"></i>
+          </div>
+          <h2>No matching users</h2>
+          <p style="color: var(--ink-secondary);">Try clearing your search or changing the role filter.</p>
+        </div>
+      </main>
+    </div>
   </div>
 
   <!-- User Profile & Order History Modal -->
@@ -130,17 +203,17 @@
       </button>
     </div>
     <div class="dialog-body" style="max-height: 75vh; overflow-y: auto;">
-      <div id="user-detail-meta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; background: var(--bg-subtle); border-radius: var(--radius-md); margin-bottom: var(--space-5);">
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Full Name</span><strong id="detail-user-name">-</strong></div>
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Role</span><strong id="detail-user-role">-</strong></div>
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Email</span><strong id="detail-user-email">-</strong></div>
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Phone</span><strong id="detail-user-phone">-</strong></div>
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Roll No / Teacher ID</span><strong id="detail-user-idcode" class="mono">-</strong></div>
-        <div><span style="font-size: 0.78rem; color: var(--text-muted); display: block;">Course / Div / Sem / Location</span><strong id="detail-user-extra">-</strong></div>
+      <div id="user-detail-meta" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 14px; background: var(--parchment-mid); border: 1.5px solid var(--border-ink); border-radius: var(--radius-xs); margin-bottom: var(--space-5);">
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Full Name</span><strong id="detail-user-name">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Role</span><strong id="detail-user-role">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Email</span><strong id="detail-user-email">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Phone</span><strong id="detail-user-phone">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Roll No / Teacher ID</span><strong id="detail-user-idcode" class="mono">-</strong></div>
+        <div><span style="font-size: 0.78rem; color: var(--ink-muted); display: block;">Course / Div / Sem / Location</span><strong id="detail-user-extra">-</strong></div>
       </div>
 
       <h3 style="margin-bottom: var(--space-3);">Individual Order History</h3>
-      <div class="table-scroll">
+      <div class="table-scroll" style="padding: 8px; border: 1.5px solid var(--border-ink); border-radius: var(--radius-xs); background-color: var(--parchment-light);">
         <table class="data-table" style="min-width: 520px;">
           <thead>
             <tr>
@@ -154,7 +227,7 @@
           <tbody id="user-orders-tbody"></tbody>
         </table>
       </div>
-      <p id="user-orders-empty" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 8px;" hidden>No orders placed by this user yet.</p>
+      <p id="user-orders-empty" style="color: var(--ink-muted); font-size: 0.9rem; margin-top: 8px;" hidden>No orders placed by this user yet.</p>
     </div>
     <div class="dialog-footer">
       <button id="done-user-detail-btn" type="button" class="btn btn-secondary">Close</button>
@@ -188,7 +261,7 @@
       <td data-label="Contact">
         <div>
           <div data-slot="phone">-</div>
-          <div style="font-size: 0.8rem; color: var(--text-muted);" data-slot="email">-</div>
+          <div style="font-size: 0.8rem; color: var(--ink-muted);" data-slot="email">-</div>
         </div>
       </td>
       <td data-label="Status"><span class="badge" data-slot="status">Active</span></td>

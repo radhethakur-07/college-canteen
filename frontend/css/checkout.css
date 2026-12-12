@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CampusBite — Checkout & Payment Page (checkout.html)
+   CampusBite — Saffron Kitchen Checkout & Payment Page (checkout.html)
    ========================================================================== */
 
 .checkout-page {
@@ -16,6 +16,7 @@
 .checkout-layout > aside.checkout-panel {
   position: sticky;
   top: calc(var(--nav-height) + var(--space-4));
+  background-color: var(--parchment-mid);
 }
 
 @media (max-width: 900px) {
@@ -56,9 +57,9 @@
 
 .checkout-section-box {
   padding: var(--space-5);
-  border-radius: var(--radius-md);
-  background-color: var(--bg-canvas);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--parchment-mid);
+  border: 1.5px solid var(--border-ink);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -76,23 +77,23 @@
   align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-hairline);
-  background-color: var(--bg-surface);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border-ink);
+  background-color: var(--parchment-light);
   cursor: pointer;
-  transition: border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out);
 }
 
 .payment-option-card:has(input:checked) {
-  border-color: var(--brand-pine);
-  background-color: var(--bg-subtle);
+  border-color: var(--saffron-chili);
+  background-color: var(--turmeric-soft);
 }
 
 .payment-option-card input[type="radio"] {
   margin-top: 4px;
   width: 18px;
   height: 18px;
-  accent-color: var(--brand-pine);
+  accent-color: var(--saffron-chili);
   flex-shrink: 0;
 }
 
@@ -104,13 +105,14 @@
 }
 
 .payment-option-title {
-  font-weight: 600;
-  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--ink-espresso);
 }
 
 .payment-option-desc {
   font-size: 0.86rem;
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
 }
 
 .payment-tags-row {
@@ -143,18 +145,16 @@
 .preset-chip {
   min-height: 36px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-surface);
+  border-radius: var(--radius-xs);
+  border: 1.5px solid var(--border-ink);
+  background-color: var(--parchment-light);
   font-family: var(--font-sans);
   font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--text-secondary);
+  font-weight: 700;
+  color: var(--ink-espresso);
   cursor: pointer;
 }
 
 .preset-chip:hover {
-  background-color: var(--bg-sage);
-  color: var(--brand-pine);
-  border-color: var(--brand-pine);
+  background-color: var(--turmeric-gold);
 }
