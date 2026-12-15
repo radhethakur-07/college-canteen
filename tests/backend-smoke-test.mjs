@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PICKUP_TIME_SLOTS, isValidPickupSlot } from "../backend/lib/security.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const backendDir = path.resolve(__dirname, "..", "backend");
@@ -94,7 +95,13 @@ async function main() {
     });
     assert(badWebhookRes.status === 401, `Expected 401 on invalid webhook signature, got ${badWebhookRes.status}`);
 
-    console.log("BACKEND EXPRESS SMOKE TESTS PASSED: /health, validation, login-password guard, set-password JWT guard, admin-reg block, JWT guard, webhook HMAC guard.");
+    // Verify 6:00 AM - 8:00 PM pickup slot bounds strictly enforced
+    assert(PICKUP_TIME_SLOTS.length === 28, `Expected 28 half-hour slots (6 AM-8 PM), got ${PICKUP_TIME_SLOTS.length}`);
+    assert(PICKUP_TIME_SLOTS[0] === "06:00-06:30" && PICKUP_TIME_SLOTS.at(-1) === "19:30-20:00", "Pickup schedule bounds mismatch");
+    assert(isValidPickupSlot("06:00-06:30") && isValidPickupSlot("11:00-11:30") && isValidPickupSlot("19:30-20:00"), "Valid 6 AM-8 PM slot rejected");
+    assert(!isValidPickupSlot("05:30-06:00") && !isValidPickupSlot("20:00-20:30") && !isValidPickupSlot(""), "Out-of-hours pickup slot accepted");
+
+    console.log("BACKEND EXPRESS SMOKE TESTS PASSED: /health, validation, login-password guard, set-password JWT guard, admin-reg block, JWT guard, webhook HMAC guard, 6AM-8PM schedule bounds.");
   } finally {
     proc.kill();
   }

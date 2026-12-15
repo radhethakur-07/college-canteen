@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { isValidPickupSlot } from "../lib/security.js";
 import { asyncRoute, getSupabaseClients, HttpError, requireCompletedUser } from "../lib/supabaseAdmin.js";
 
 const router = Router();
@@ -45,6 +46,7 @@ router.post(
 
     const orderType = profile.role === "teacher" ? "DELIVERY" : "PICKUP";
     let deliveryLocation = null;
+    let pickupSlot = null;
 
     if (orderType === "DELIVERY") {
       deliveryLocation = String(req.body?.delivery_location ?? profile.delivery_location ?? "").trim();
@@ -60,6 +62,14 @@ router.post(
           .from("profiles")
           .update({ delivery_location: deliveryLocation })
           .eq("id", user.id);
+      }
+    } else {
+      pickupSlot = String(req.body?.pickup_slot ?? "").trim();
+      if (!isValidPickupSlot(pickupSlot)) {
+        throw new HttpError(
+          400,
+          "Please select a valid pickup time slot between 6:00 AM and 8:00 PM."
+        );
       }
     }
 
@@ -162,6 +172,7 @@ router.post(
             user_id: user.id,
             role: profile.role,
             order_type: orderType,
+            ...(pickupSlot ? { pickup_slot: pickupSlot } : {}),
           },
         }),
       });
@@ -189,6 +200,7 @@ router.post(
       p_idempotency_key: idempotencyKey,
       p_items: normalizedItems,
       p_razorpay_order_id: razorpayOrderId,
+      p_pickup_slot: pickupSlot,
     });
 
     if (rpcErr || !rpcResult?.order) {

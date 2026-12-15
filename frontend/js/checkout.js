@@ -3,11 +3,15 @@ import { getDashboardUrlForRole, requireAuthenticatedProfile } from "./auth.js";
 import { calculateCartSubtotal, clearUserCart, loadAndSyncCart } from "./cart.js";
 import { launchRazorpayCheckout } from "./razorpay.js";
 import {
+  PICKUP_TIME_SLOTS,
   clearFormErrors,
   cloneTemplate,
   formatCurrency,
+  formatPickupSlot,
   generateIdempotencyKey,
   initSharedShell,
+  isValidPickupSlot,
+  populatePickupSlotSelect,
   renderIcons,
   setFieldError,
   showToast,
@@ -85,6 +89,7 @@ async function initCheckoutPage() {
   const studentBox = document.getElementById("student-pickup-box");
   const teacherBox = document.getElementById("teacher-delivery-box");
   const deliveryInput = document.getElementById("checkout-delivery-location");
+  const pickupSelectEl = document.getElementById("checkout-pickup-slot");
   const codTitle = document.getElementById("cod-option-title");
   const codDesc = document.getElementById("cod-option-desc");
 
@@ -115,6 +120,76 @@ async function initCheckoutPage() {
     codTitle.textContent = "Cash at Counter";
     codDesc.textContent =
       "Place your order now and receive your token. Pay cash when collecting at the canteen counter.";
+
+    const slotsGridEl = document.getElementById("pickup-slots-grid");
+    const slotPreviewEl = document.getElementById("selected-slot-preview");
+    const slotSummaryEl = document.getElementById("pickup-slot-summary");
+    const periodTabs = Array.from(document.querySelectorAll(".schedule-period-tab"));
+    let activePeriod = "morning";
+
+    populatePickupSlotSelect(
+      pickupSelectEl,
+      "Select pickup time slot (6:00 AM \u2013 8:00 PM)\u2026",
+      ""
+    );
+
+    const syncSlotSelectionUi = (slotValue) => {
+      const valid = isValidPickupSlot(slotValue);
+      if (slotPreviewEl) {
+        slotPreviewEl.textContent = valid ? formatPickupSlot(slotValue) : "Not selected yet";
+      }
+      if (slotSummaryEl) {
+        slotSummaryEl.classList.toggle("is-selected", valid);
+      }
+      slotsGridEl?.querySelectorAll(".pickup-slot-btn").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.slotValue === slotValue));
+      });
+    };
+
+    const renderPeriodSlots = () => {
+      if (!slotsGridEl) return;
+      const frag = document.createDocumentFragment();
+      const selectedVal = pickupSelectEl?.value || "";
+      for (const slot of PICKUP_TIME_SLOTS.filter((s) => s.period === activePeriod)) {
+        const clone = cloneTemplate("tpl-pickup-slot-btn");
+        const btn = clone.querySelector(".pickup-slot-btn");
+        btn.dataset.slotValue = slot.value;
+        btn.setAttribute("aria-pressed", String(selectedVal === slot.value));
+        btn.querySelector("[data-slot='label']").textContent = slot.label;
+        btn.addEventListener("click", () => {
+          if (pickupSelectEl) {
+            pickupSelectEl.value = slot.value;
+            setFieldError(pickupSelectEl, "");
+          }
+          syncSlotSelectionUi(slot.value);
+        });
+        frag.appendChild(clone);
+      }
+      slotsGridEl.replaceChildren(frag);
+    };
+
+    periodTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        activePeriod = tab.dataset.period || "morning";
+        periodTabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        renderPeriodSlots();
+      });
+    });
+
+    pickupSelectEl?.addEventListener("change", () => {
+      const val = String(pickupSelectEl.value || "");
+      setFieldError(pickupSelectEl, "");
+      const matched = PICKUP_TIME_SLOTS.find((s) => s.value === val);
+      if (matched && matched.period !== activePeriod) {
+        activePeriod = matched.period;
+        periodTabs.forEach((t) => t.setAttribute("aria-selected", String(t.dataset.period === activePeriod)));
+        renderPeriodSlots();
+      }
+      syncSlotSelectionUi(val);
+    });
+
+    renderPeriodSlots();
+    syncSlotSelectionUi("");
   }
 
   // Dynamic submit button label by payment method
@@ -155,6 +230,7 @@ async function initCheckoutPage() {
     ).trim();
 
     let deliveryLocation = null;
+    let pickupSlot = null;
     let saveLocation = false;
 
     if (isTeacher) {
@@ -165,11 +241,19 @@ async function initCheckoutPage() {
         return;
       }
       saveLocation = Boolean(document.getElementById("save-default-location-checkbox")?.checked);
+    } else {
+      pickupSlot = String(pickupSelectEl?.value || "").trim();
+      if (!isValidPickupSlot(pickupSlot)) {
+        setFieldError(pickupSelectEl, "Please select a pickup time slot between 6:00 AM and 8:00 PM.");
+        showToast("Pickup Slot Required", "Choose your preferred 6:00 AM to 8:00 PM pickup slot.", "warning");
+        pickupSelectEl?.focus();
+        return;
+      }
     }
 
     placeBtn.disabled = true;
     placeBtnLabel.textContent =
-      paymentMethod === "RAZORPAY" ? "Initiating Razorpay…" : "Placing Order…";
+      paymentMethod === "RAZORPAY" ? "Initiating Razorpay\u2026" : "Placing Order\u2026";
 
     try {
       const payload = {
@@ -177,6 +261,7 @@ async function initCheckoutPage() {
         idempotency_key: idempotencyKey,
         special_instructions: specialInstructions,
         delivery_location: deliveryLocation,
+        pickup_slot: pickupSlot,
         save_delivery_location: saveLocation,
         items: cartItems.map((i) => ({
           food_item_id: i.food_item_id,

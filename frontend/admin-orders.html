@@ -179,6 +179,19 @@
               </select>
             </div>
             <div>
+              <label class="sr-only" for="orders-slot-filter">Filter pickup schedule slot</label>
+              <select id="orders-slot-filter" class="select">
+                <option value="all">All Time Slots (6 AM &ndash; 8 PM)</option>
+              </select>
+            </div>
+            <div>
+              <label class="sr-only" for="orders-sort-filter">Sort order queue</label>
+              <select id="orders-sort-filter" class="select">
+                <option value="latest">Latest Placed First</option>
+                <option value="schedule">Pickup Schedule (6 AM &rarr; 8 PM)</option>
+              </select>
+            </div>
+            <div>
               <label class="sr-only" for="orders-date-filter">Filter date range</label>
               <select id="orders-date-filter" class="select">
                 <option value="all">All Dates</option>
@@ -244,6 +257,7 @@
         </div>
         <div class="order-card-head-right">
           <span class="badge" data-slot="order-status">Placed</span>
+          <span class="order-schedule-chip" data-slot="header-slot" hidden>Slot: 6:00 AM</span>
           <span class="order-timer-chip" data-slot="countdown" hidden>Timer: 20:00</span>
         </div>
       </header>
@@ -255,6 +269,7 @@
           <div class="order-customer-meta" data-slot="customer-meta">Student &bull; Roll</div>
           <div class="order-customer-meta" data-slot="customer-phone">Phone</div>
           <div class="order-delivery-pill" data-slot="delivery-loc" hidden>Location</div>
+          <div class="order-schedule-pill" data-slot="pickup-slot" hidden>Pickup Slot</div>
         </div>
 
         <div class="order-card-col">

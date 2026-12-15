@@ -435,6 +435,13 @@ function startServers(backend) {
           });
         }
         const orderType = profile.role === "teacher" ? "DELIVERY" : "PICKUP";
+        const validPickupSlot =
+          typeof body.pickup_slot === "string" &&
+          /^(0[6-9]|1[0-9]):(00|30)-(0[6-9]|1[0-9]|20):(00|30)$/.test(body.pickup_slot.trim()) &&
+          body.pickup_slot.trim() !== "20:00-20:30";
+        if (orderType === "PICKUP" && !validPickupSlot) {
+          return send(400, { error: "Please select a valid pickup time slot between 6:00 AM and 8:00 PM." });
+        }
         if (orderType === "DELIVERY" && (!body.delivery_location || body.delivery_location.trim().length < 2)) {
           return send(400, { error: "Delivery location required for teachers." });
         }
@@ -456,6 +463,7 @@ function startServers(backend) {
           order_status: isCod ? "ORDER_PLACED" : "AWAITING_PAYMENT",
           transaction_id: null,
           delivery_location: orderType === "DELIVERY" ? body.delivery_location : null,
+          pickup_slot: orderType === "PICKUP" ? body.pickup_slot.trim() : null,
           special_instructions: body.special_instructions || null,
           idempotency_key: body.idempotency_key,
           placed_at: isCod ? nowIso : null,
@@ -1113,21 +1121,46 @@ async function main() {
     await cdp.waitFor(`!document.getElementById('checkout-layout').hidden`);
     const hasTeacherDeliveryOnStudent = await cdp.eval(`document.getElementById('teacher-delivery-box') !== null`);
     assert(!hasTeacherDeliveryOnStudent, "Student checkout must NEVER show Campus Desk Delivery option");
+
+    // Verify checkout requires picking a 6:00 AM - 8:00 PM pickup time slot before submitting
+    const slotCount = await cdp.eval(`document.querySelectorAll('#checkout-pickup-slot option[value]:not([value=""])').length`);
+    const slotBounds = await cdp.eval(`JSON.stringify({
+      first: document.querySelectorAll('#checkout-pickup-slot option[value]:not([value=""])')[0]?.value,
+      last: [...document.querySelectorAll('#checkout-pickup-slot option[value]:not([value=""])')].at(-1)?.value
+    })`);
+    assert(slotCount === 28, `Expected 28 slots from 6 AM to 8 PM, got ${slotCount}`);
+    assert(JSON.parse(slotBounds).first === "06:00-06:30" && JSON.parse(slotBounds).last === "19:30-20:00", `Unexpected slot bounds: ${slotBounds}`);
     await cdp.eval(`
       document.querySelector("input[name='payment_method'][value='COD']").click();
       document.getElementById('place-order-btn').click();
     `);
+    await cdp.waitFor(`document.getElementById('pickup-slot-error')?.textContent.includes('6:00 AM')`);
+
+    // Pick 11:00 AM - 11:30 AM slot via interactive slot button & capture checkout schedule screenshot
+    await cdp.eval(`
+      document.querySelector('.pickup-slot-btn[data-slot-value="11:00-11:30"]').click();
+    `);
+    await cdp.waitFor(`document.getElementById('checkout-pickup-slot').value === '11:00-11:30'`);
+    await capturePng("04c-student-checkout-schedule.png");
+
+    await cdp.eval(`document.getElementById('place-order-btn').click();`);
     await cdp.waitFor(`location.pathname.endsWith('/receipt.html')`);
     await cdp.waitFor(`document.getElementById('receipt-token-number').textContent === 'C101'`);
     const studentReceiptText = await cdp.eval(`document.getElementById('fulfillment-message').textContent`);
     assert(studentReceiptText.includes("canteen counter using your token number"), "Missing student pickup receipt message");
+    const studentReceiptSlot = await cdp.eval(`document.getElementById('receipt-pickup-slot')?.textContent`);
+    assert(studentReceiptSlot && studentReceiptSlot.includes("11:00 AM"), `Missing pickup schedule on receipt: ${studentReceiptSlot}`);
     await capturePng("05-student-receipt.png");
 
     // Check Order Tracking & Order History (including mobile 390px order history screenshot)
     await navigateAndWait("order-tracking.html");
     await cdp.waitFor(`document.getElementById('tracking-token').textContent === 'C101'`);
+    const trackingSlot = await cdp.eval(`document.getElementById('tracking-pickup-slot')?.textContent`);
+    assert(trackingSlot && trackingSlot.includes("11:00 AM"), `Missing pickup slot on order tracking: ${trackingSlot}`);
     await navigateAndWait("order-history.html");
     await cdp.waitFor(`document.querySelectorAll('#history-list .history-order-card').length === 1`);
+    const historyText = await cdp.eval(`document.getElementById('history-list').textContent`);
+    assert(historyText.includes("11:00 AM"), "Missing pickup schedule on order history");
     await setViewport(390, 844);
     await new Promise((r) => setTimeout(r, 150));
     await capturePng("07-order-history-mobile.png");
@@ -1298,7 +1331,9 @@ async function main() {
 
     // Test Cancelled Razorpay then Successful Razorpay
     await navigateAndWait("checkout.html");
-    await cdp.waitFor(`!document.getElementById('teacher-delivery-box').hidden`);
+    await cdp.waitFor(`!document.getElementById('checkout-layout').hidden`);
+    const hasTeacherPickupSelect = await cdp.eval(`document.getElementById('checkout-pickup-slot') !== null`);
+    assert(!hasTeacherPickupSelect, "Teacher checkout must NOT include student pickup slot box");
     await cdp.eval(`window.__RAZORPAY_TEST_MODE__ = 'cancel'; document.getElementById('place-order-btn').click();`);
     await cdp.waitFor(`document.getElementById('checkout-error-text').textContent.includes('cancelled')`);
 
@@ -1352,7 +1387,19 @@ async function main() {
     `);
     await cdp.waitFor(`location.pathname.endsWith('/admin-dashboard.html')`);
     await cdp.waitFor(`document.getElementById('kpi-total-orders').textContent.includes('2')`);
+    await cdp.waitFor(`document.querySelectorAll('#schedule-prep-grid .schedule-slot-card').length === 1`);
+    const adminDashSchedText = await cdp.eval(`document.getElementById('schedule-prep-grid').textContent`);
+    assert(
+      adminDashSchedText.includes("11:00 AM") &&
+        adminDashSchedText.includes("Crispy Masala Dosa") &&
+        adminDashSchedText.includes("C101"),
+      `Admin dashboard schedule section missing expected prep details: ${adminDashSchedText}`
+    );
     await capturePng("08-admin-dashboard.png");
+
+    // Trigger "Mark Preparing" directly from Admin Dashboard Schedule Prep card & confirm C101 updates
+    await cdp.eval(`document.querySelector('#schedule-prep-grid [data-action="prep-slot"]').click()`);
+    await cdp.waitFor(`document.getElementById('schedule-prep-grid').textContent.includes('Preparing')`);
 
     // Admin Users
     await navigateAndWait("admin-users.html");
@@ -1362,10 +1409,32 @@ async function main() {
     await navigateAndWait("admin-menu.html");
     await cdp.waitFor(`document.querySelectorAll('#admin-menu-tbody tr').length === 4`);
 
-    // Admin Orders: mark C102 Delivered via organized queue cards and inspect layout
+    // Admin Orders: verify C101 displays 11:00 AM schedule slot, mark C102 Delivered, & test slot filter
     await navigateAndWait("admin-orders.html");
     await cdp.waitFor(`document.querySelectorAll('#admin-orders-list .admin-order-card').length === 2`);
+    const adminOrdersC101 = await cdp.eval(`
+      [...document.querySelectorAll('#admin-orders-list .admin-order-card')]
+        .find(r => r.textContent.includes('C101'))?.textContent || ''
+    `);
+    assert(
+      adminOrdersC101.includes("11:00 AM") && adminOrdersC101.includes("Preparing"),
+      `Admin orders card C101 missing schedule/preparing status: ${adminOrdersC101}`
+    );
     await capturePng("09-admin-orders.png");
+
+    // Verify Admin Slot Filter isolates only C101 (11:00-11:30), then reset filter
+    await cdp.eval(`(() => {
+      const sf = document.getElementById('orders-slot-filter');
+      sf.value = '11:00-11:30';
+      sf.dispatchEvent(new Event('change'));
+    })()`);
+    await cdp.waitFor(`document.querySelectorAll('#admin-orders-list .admin-order-card').length === 1`);
+    await cdp.eval(`(() => {
+      const sf = document.getElementById('orders-slot-filter');
+      sf.value = 'all';
+      sf.dispatchEvent(new Event('change'));
+    })()`);
+    await cdp.waitFor(`document.querySelectorAll('#admin-orders-list .admin-order-card').length === 2`);
     await cdp.eval(`
       const cardC102 = [...document.querySelectorAll('#admin-orders-list .admin-order-card')].find(r => r.textContent.includes('C102'));
       cardC102.querySelector('[data-action="complete"]').click();

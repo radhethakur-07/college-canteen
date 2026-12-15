@@ -395,3 +395,77 @@ export function bindProfilePasswordForm(onSavePassword) {
     }
   });
 }
+
+function formatHalfHourBoundary(totalMinutes) {
+  const h24 = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  const meridiem = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return {
+    short24: `${String(h24).padStart(2, "0")}:${String(m).padStart(2, "0")}`,
+    label12: `${h12}:${String(m).padStart(2, "0")} ${meridiem}`,
+  };
+}
+
+export const PICKUP_PERIODS = [
+  { key: "morning", label: "Morning", rangeLabel: "6:00 AM - 12:00 PM" },
+  { key: "afternoon", label: "Afternoon", rangeLabel: "12:00 PM - 4:00 PM" },
+  { key: "evening", label: "Evening", rangeLabel: "4:00 PM - 8:00 PM" },
+];
+
+export const PICKUP_TIME_SLOTS = Array.from({ length: 28 }, (_, idx) => {
+  const startMin = 6 * 60 + idx * 30;
+  const endMin = startMin + 30;
+  const start = formatHalfHourBoundary(startMin);
+  const end = formatHalfHourBoundary(endMin);
+  const period = startMin < 12 * 60 ? "morning" : startMin < 16 * 60 ? "afternoon" : "evening";
+  return {
+    value: `${start.short24}-${end.short24}`,
+    label: `${start.label12} \u2013 ${end.label12}`,
+    period,
+    startMinutes: startMin,
+  };
+});
+
+const PICKUP_SLOT_MAP = new Map(PICKUP_TIME_SLOTS.map((slot) => [slot.value, slot]));
+
+export function isValidPickupSlot(slotValue) {
+  return PICKUP_SLOT_MAP.has(String(slotValue || "").trim());
+}
+
+export function formatPickupSlot(slotValue) {
+  const key = String(slotValue || "").trim();
+  if (!key) return "\u2014";
+  return PICKUP_SLOT_MAP.get(key)?.label || key;
+}
+
+/**
+ * Populates a <select> with grouped 6:00 AM - 8:00 PM counter pickup windows.
+ */
+export function populatePickupSlotSelect(
+  selectEl,
+  placeholderText = "Select pickup slot (6:00 AM \u2013 8:00 PM)",
+  placeholderValue = ""
+) {
+  if (!selectEl) return;
+  const frag = document.createDocumentFragment();
+  if (placeholderText) {
+    const firstOpt = document.createElement("option");
+    firstOpt.value = placeholderValue;
+    firstOpt.textContent = placeholderText;
+    frag.appendChild(firstOpt);
+  }
+  for (const period of PICKUP_PERIODS) {
+    const group = document.createElement("optgroup");
+    group.label = `${period.label} (${period.rangeLabel})`;
+    for (const slot of PICKUP_TIME_SLOTS.filter((s) => s.period === period.key)) {
+      const opt = document.createElement("option");
+      opt.value = slot.value;
+      opt.textContent = slot.label;
+      group.appendChild(opt);
+    }
+    frag.appendChild(group);
+  }
+  selectEl.replaceChildren(frag);
+}
+

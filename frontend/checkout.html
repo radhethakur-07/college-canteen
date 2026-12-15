@@ -143,12 +143,52 @@
               <!-- Student Fulfillment Card -->
               <div id="student-pickup-box" class="checkout-section-box" hidden>
                 <div style="display: flex; align-items: center; gap: var(--space-3);">
-                  <i data-lucide="ticket" aria-hidden="true" style="color: var(--saffron-chili);"></i>
-                  <strong>Counter Token Pickup (Student Order)</strong>
+                  <i data-lucide="clock" aria-hidden="true" style="color: var(--saffron-chili);"></i>
+                  <strong>Counter Pickup Schedule (6:00 AM &ndash; 8:00 PM)</strong>
                 </div>
                 <p style="font-size: 0.9rem; color: var(--ink-secondary);">
-                  Your unique counter token (e.g., <strong class="mono">C102</strong>) will be issued immediately upon confirmation. Collect your meal from the Central Canteen Counter when ready.
+                  Choose when you will collect your order from the Central Canteen Counter. Kitchen staff see your scheduled window and prepare fresh food ahead of arrival.
                 </p>
+
+                <div class="field">
+                  <label class="field-label" for="checkout-pickup-slot">
+                    Pickup Time Slot (6:00 AM &ndash; 8:00 PM) <span class="field-required">*</span>
+                  </label>
+                  <select
+                    id="checkout-pickup-slot"
+                    name="pickup_slot"
+                    class="select"
+                    required
+                    aria-describedby="pickup-slot-error"
+                  >
+                    <option value="">Select pickup time slot (6:00 AM &ndash; 8:00 PM)&hellip;</option>
+                  </select>
+                  <span class="field-error" id="pickup-slot-error"></span>
+                </div>
+
+                <div class="schedule-picker-wrap">
+                  <div class="schedule-period-tabs" role="tablist" aria-label="Filter pickup slots by time of day">
+                    <button type="button" class="schedule-period-tab" data-period="morning" aria-selected="true">
+                      <span>Morning</span>
+                      <span class="mono schedule-period-range">6 AM &ndash; 12 PM</span>
+                    </button>
+                    <button type="button" class="schedule-period-tab" data-period="afternoon" aria-selected="false">
+                      <span>Afternoon</span>
+                      <span class="mono schedule-period-range">12 PM &ndash; 4 PM</span>
+                    </button>
+                    <button type="button" class="schedule-period-tab" data-period="evening" aria-selected="false">
+                      <span>Evening</span>
+                      <span class="mono schedule-period-range">4 PM &ndash; 8 PM</span>
+                    </button>
+                  </div>
+
+                  <div id="pickup-slots-grid" class="pickup-slots-grid" role="group" aria-label="Available 30-minute pickup slots"></div>
+                </div>
+
+                <div id="pickup-slot-summary" class="pickup-slot-summary" aria-live="polite">
+                  <span class="pickup-slot-summary-label">Scheduled Counter Window:</span>
+                  <strong id="selected-slot-preview" class="mono">Not selected yet</strong>
+                </div>
               </div>
 
               <!-- Teacher Delivery Card -->
@@ -278,6 +318,12 @@
   </div>
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="tpl-pickup-slot-btn">
+    <button type="button" class="pickup-slot-btn" aria-pressed="false" data-slot-value="">
+      <span class="mono pickup-slot-btn-time" data-slot="label">11:00 AM &ndash; 11:30 AM</span>
+    </button>
+  </template>
 
   <template id="tpl-checkout-item">
     <div class="checkout-mini-row">

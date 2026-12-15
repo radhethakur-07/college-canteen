@@ -5,6 +5,7 @@ import {
   cloneTemplate,
   formatCurrency,
   formatDateTime,
+  formatPickupSlot,
   getOrderStatusMeta,
   getPaymentStatusMeta,
   initSharedShell,
@@ -113,6 +114,12 @@ async function initOrderHistoryPage() {
       card.querySelector("[data-slot='payment-method']").textContent =
         order.payment_method === "RAZORPAY" ? "Razorpay Online" : "Cash";
       card.querySelector("[data-slot='txn-id']").textContent = order.transaction_id || "N/A";
+      const scheduleWrap = card.querySelector("[data-slot='schedule-wrap']");
+      const scheduleEl = card.querySelector("[data-slot='schedule']");
+      if (order.pickup_slot && scheduleWrap && scheduleEl) {
+        scheduleEl.textContent = formatPickupSlot(order.pickup_slot);
+        scheduleWrap.hidden = false;
+      }
       card.querySelector("[data-slot='total']").textContent = formatCurrency(order.total_amount);
 
       card.querySelector("[data-slot='track-link']").href = `order-tracking.html?order_id=${encodeURIComponent(

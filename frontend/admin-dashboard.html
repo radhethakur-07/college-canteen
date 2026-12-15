@@ -223,6 +223,28 @@
           </article>
         </section>
 
+        <!-- Student Pickup Preparation Schedule (6:00 AM - 8:00 PM) -->
+        <section id="schedule-prep-section" class="surface-card schedule-prep-card" aria-labelledby="schedule-prep-heading">
+          <div class="schedule-prep-head">
+            <div>
+              <h2 id="schedule-prep-heading">Student Pickup Schedule (6:00 AM &ndash; 8:00 PM)</h2>
+              <p style="font-size: 0.88rem; color: var(--ink-secondary);">
+                Active student pickup orders grouped by time window so the kitchen can prepare dishes ahead of each arrival slot.
+              </p>
+            </div>
+            <a class="btn btn-secondary btn-sm" href="admin-orders.html?type=PICKUP">
+              <i data-lucide="calendar-clock" aria-hidden="true"></i>
+              <span>Filter Student Queue</span>
+            </a>
+          </div>
+
+          <div id="schedule-prep-grid" class="schedule-prep-grid" aria-live="polite"></div>
+
+          <div id="schedule-prep-empty" class="schedule-prep-empty" hidden>
+            No active student pickup slots are scheduled right now. When students schedule a 6:00 AM &ndash; 8:00 PM slot at checkout, their batch preparation summary will appear here automatically.
+          </div>
+        </section>
+
         <!-- Analytics Charts -->
         <section class="charts-grid" aria-label="Analytics Charts">
           <article class="surface-card chart-panel">
@@ -259,6 +281,7 @@
                   <th>Token</th>
                   <th>Customer</th>
                   <th>Type</th>
+                  <th>Schedule</th>
                   <th class="table-num">Total</th>
                   <th>Payment</th>
                   <th>Status</th>
@@ -275,6 +298,24 @@
 
   <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
 
+  <template id="tpl-schedule-slot-card">
+    <article class="schedule-slot-card">
+      <div class="schedule-slot-card-head">
+        <span class="schedule-slot-time" data-slot="slot-label">11:00 AM &ndash; 11:30 AM</span>
+        <span class="schedule-slot-count" data-slot="order-count">1 Order</span>
+      </div>
+      <div class="schedule-slot-body">
+        <span class="schedule-slot-prep-label">Kitchen Batch Prep</span>
+        <div class="schedule-slot-dishes" data-slot="dish-summary">Dish x1</div>
+        <div class="schedule-slot-tokens" data-slot="tokens-summary">Tokens: C101</div>
+      </div>
+      <div class="schedule-slot-actions">
+        <button type="button" class="btn btn-primary btn-sm" data-action="prep-slot" hidden>Start Preparing</button>
+        <a class="btn btn-secondary btn-sm" data-slot="open-queue-link" href="admin-orders.html">Open Queue</a>
+      </div>
+    </article>
+  </template>
+
   <template id="tpl-admin-recent-order">
     <tr>
       <td data-label="Token"><span class="token-pill" data-slot="token">C101</span></td>
@@ -285,6 +326,7 @@
         </div>
       </td>
       <td data-label="Type"><span class="badge" data-slot="type">Pickup</span></td>
+      <td data-label="Schedule"><span class="badge badge-neutral" data-slot="schedule">20-Min Delivery</span></td>
       <td data-label="Total" class="table-num" style="font-weight: 700;" data-slot="total">₹0.00</td>
       <td data-label="Payment"><span class="badge" data-slot="payment-status">Pending</span></td>
       <td data-label="Status"><span class="badge" data-slot="order-status">Placed</span></td>

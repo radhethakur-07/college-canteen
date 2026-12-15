@@ -1,8 +1,9 @@
-import { getSupabaseClient } from "./supabase.js";
+import { getSupabaseClient, invokeEdgeFunction } from "./supabase.js";
 import { initAdminPageShell } from "./admin.js";
 import {
   cloneTemplate,
   formatCurrency,
+  formatPickupSlot,
   formatTime,
   getOrderStatusMeta,
   getPaymentStatusMeta,
@@ -97,22 +98,125 @@ function renderCharts(dailyStats = [], categoryStats = []) {
   }
 }
 
+function renderSchedulePrepSection(ordersList = [], onPreparedReload) {
+  const gridEl = document.getElementById("schedule-prep-grid");
+  const emptyEl = document.getElementById("schedule-prep-empty");
+  if (!gridEl || !emptyEl) return;
+
+  const activePickup = ordersList.filter(
+    (o) =>
+      o.order_type === "PICKUP" &&
+      o.pickup_slot &&
+      ["ORDER_PLACED", "ORDER_ACCEPTED", "PREPARING", "READY_FOR_PICKUP"].includes(o.order_status)
+  );
+
+  if (activePickup.length === 0) {
+    gridEl.replaceChildren();
+    emptyEl.hidden = false;
+    return;
+  }
+
+  emptyEl.hidden = true;
+  const bySlot = new Map();
+  for (const order of activePickup) {
+    const key = order.pickup_slot;
+    if (!bySlot.has(key)) bySlot.set(key, []);
+    bySlot.get(key).push(order);
+  }
+
+  const sortedSlots = Array.from(bySlot.keys()).sort();
+  const frag = document.createDocumentFragment();
+
+  for (const slotKey of sortedSlots) {
+    const slotOrders = bySlot.get(slotKey);
+    const card = cloneTemplate("tpl-schedule-slot-card");
+    card.querySelector("[data-slot='slot-label']").textContent = formatPickupSlot(slotKey);
+    card.querySelector("[data-slot='order-count']").textContent =
+      slotOrders.length === 1 ? "1 Order" : `${slotOrders.length} Orders`;
+
+    const dishTotals = new Map();
+    for (const o of slotOrders) {
+      for (const item of o.order_items || []) {
+        const prev = dishTotals.get(item.food_name_snapshot) || 0;
+        dishTotals.set(item.food_name_snapshot, prev + Number(item.quantity || 1));
+      }
+    }
+
+    const dishesText = Array.from(dishTotals.entries())
+      .map(([name, qty]) => `${name} \u00d7${qty}`)
+      .join(", ");
+    card.querySelector("[data-slot='dish-summary']").textContent = dishesText || "Queued items";
+
+    const tokensText = slotOrders
+      .map((o) => {
+        const stLabel = getOrderStatusMeta(o.order_status).label;
+        return `${o.token_number || "PENDING"} (${stLabel})`;
+      })
+      .join(" \u2022 ");
+    card.querySelector("[data-slot='tokens-summary']").textContent = `Tokens: ${tokensText}`;
+
+    const openLink = card.querySelector("[data-slot='open-queue-link']");
+    if (openLink) {
+      openLink.href = `admin-orders.html?type=PICKUP&slot=${encodeURIComponent(slotKey)}`;
+    }
+
+    const prepSlotBtn = card.querySelector("[data-action='prep-slot']");
+    const unstartedOrders = slotOrders.filter((o) =>
+      ["ORDER_PLACED", "ORDER_ACCEPTED"].includes(o.order_status)
+    );
+    if (prepSlotBtn && unstartedOrders.length > 0) {
+      prepSlotBtn.hidden = false;
+      prepSlotBtn.textContent =
+        unstartedOrders.length === 1
+          ? "Mark Preparing"
+          : `Prep All (${unstartedOrders.length})`;
+      prepSlotBtn.addEventListener("click", async () => {
+        prepSlotBtn.disabled = true;
+        try {
+          for (const ord of unstartedOrders) {
+            await invokeEdgeFunction(
+              "admin-manage-order",
+              { action: "update_status", order_id: ord.id, new_status: "PREPARING" },
+              true
+            );
+          }
+          showToast(
+            "Kitchen Prep Started",
+            `${formatPickupSlot(slotKey)} orders moved to Preparing.`,
+            "success"
+          );
+          await onPreparedReload();
+        } catch (err) {
+          showToast("Prep Update Failed", err.message || "Could not update orders.", "error");
+          prepSlotBtn.disabled = false;
+        }
+      });
+    }
+
+    frag.appendChild(card);
+  }
+
+  gridEl.replaceChildren(frag);
+}
+
 async function loadDashboardData() {
   const supabase = getSupabaseClient();
 
   try {
-    const [metricsRes, recentRes] = await Promise.all([
+    const [metricsRes, ordersRes] = await Promise.all([
       supabase.rpc("get_admin_dashboard_metrics"),
       supabase
         .from("orders")
-        .select("*, profiles(full_name, role, roll_number, teacher_id)")
+        .select("*, order_items(*), profiles(full_name, role, roll_number, teacher_id)")
         .not("order_status", "in", "(AWAITING_PAYMENT,PAYMENT_FAILED)")
         .order("created_at", { ascending: false })
-        .limit(8),
+        .limit(60),
     ]);
 
     if (metricsRes.error) throw metricsRes.error;
+    if (ordersRes.error) throw ordersRes.error;
     const m = metricsRes.data || {};
+    const allOrders = ordersRes.data || [];
 
     document.getElementById("kpi-total-revenue").textContent = formatCurrency(m.total_revenue || 0);
     document.getElementById("kpi-pending-payments").textContent = formatCurrency(
@@ -141,11 +245,12 @@ async function loadDashboardData() {
       m.total_orders || 0
     } total orders`;
 
+    renderSchedulePrepSection(allOrders, loadDashboardData);
     renderCharts(m.daily_stats || [], m.category_stats || []);
 
     const tbody = document.getElementById("recent-orders-tbody");
     const frag = document.createDocumentFragment();
-    for (const order of recentRes.data || []) {
+    for (const order of allOrders.slice(0, 8)) {
       const row = cloneTemplate("tpl-admin-recent-order");
       const cust = order.profiles || {};
       const orderMeta = getOrderStatusMeta(order.order_status);
@@ -161,6 +266,20 @@ async function loadDashboardData() {
       const typeBadge = row.querySelector("[data-slot='type']");
       typeBadge.textContent = order.order_type === "DELIVERY" ? "Delivery" : "Pickup";
       typeBadge.classList.add(order.order_type === "DELIVERY" ? "badge-accent" : "badge-neutral");
+
+      const schedBadge = row.querySelector("[data-slot='schedule']");
+      if (schedBadge) {
+        if (order.order_type === "DELIVERY") {
+          schedBadge.textContent = "20-Min Delivery";
+          schedBadge.className = "badge badge-neutral";
+        } else if (order.pickup_slot) {
+          schedBadge.textContent = formatPickupSlot(order.pickup_slot);
+          schedBadge.className = "badge badge-accent";
+        } else {
+          schedBadge.textContent = "Immediate";
+          schedBadge.className = "badge badge-neutral";
+        }
+      }
 
       row.querySelector("[data-slot='total']").textContent = formatCurrency(order.total_amount);
 

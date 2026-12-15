@@ -5,6 +5,7 @@ import {
   cloneTemplate,
   formatCurrency,
   formatDate,
+  formatPickupSlot,
   formatTime,
   getOrderStatusMeta,
   getPaymentStatusMeta,
@@ -95,6 +96,8 @@ async function initReceiptPage() {
     if (footerHint) {
       footerHint.textContent = isDelivery
         ? "Faculty Delivery Window: 20 Minutes"
+        : order.pickup_slot
+        ? `Scheduled Counter Pickup: ${formatPickupSlot(order.pickup_slot)}`
         : "Present Token at Canteen Counter";
     }
 
@@ -132,11 +135,19 @@ async function initReceiptPage() {
 
     const deliveryRow = document.getElementById("receipt-delivery-row");
     const deliveryLocEl = document.getElementById("receipt-delivery-location");
+    const pickupSlotRow = document.getElementById("receipt-pickup-slot-row");
+    const pickupSlotEl = document.getElementById("receipt-pickup-slot");
     if (isDelivery && order.delivery_location) {
       deliveryLocEl.textContent = order.delivery_location;
       deliveryRow.hidden = false;
+      if (pickupSlotRow) pickupSlotRow.hidden = true;
+    } else if (!isDelivery && order.pickup_slot && pickupSlotRow && pickupSlotEl) {
+      deliveryRow.hidden = true;
+      pickupSlotEl.textContent = formatPickupSlot(order.pickup_slot);
+      pickupSlotRow.hidden = false;
     } else {
       deliveryRow.hidden = true;
+      if (pickupSlotRow) pickupSlotRow.hidden = true;
     }
 
     // Track Links
@@ -256,6 +267,8 @@ async function initReceiptPage() {
       msgEl.textContent =
         order.order_status === "CANCELLED"
           ? "This order was cancelled."
+          : order.pickup_slot
+          ? `Your order is scheduled for ${formatPickupSlot(order.pickup_slot)}. Please collect your order from the canteen counter using your token number.`
           : "Your order has been placed successfully. Please collect your order from the canteen counter using your token number.";
     }
 
@@ -346,7 +359,11 @@ async function initReceiptPage() {
       ],
       [
         `Transaction ID: ${currentOrder.transaction_id || "Cash Payment"}`,
-        currentOrder.order_type === "DELIVERY" ? `Delivery: ${currentOrder.delivery_location || "-"}` : "Pickup: Counter",
+        currentOrder.order_type === "DELIVERY"
+          ? `Delivery: ${currentOrder.delivery_location || "-"}`
+          : currentOrder.pickup_slot
+          ? `Pickup Slot: ${formatPickupSlot(currentOrder.pickup_slot)}`
+          : "Pickup: Counter",
       ],
     ];
 
@@ -391,6 +408,8 @@ async function initReceiptPage() {
     const footerNote =
       currentOrder.order_type === "DELIVERY"
         ? "Faculty Order: Delivery within 20 minutes to your campus location."
+        : currentOrder.pickup_slot
+        ? `Student Order (${formatPickupSlot(currentOrder.pickup_slot)}): Collect at the canteen counter using your token.`
         : "Student Order: Please collect your order from the canteen counter using your token number.";
     doc.text(footerNote, left, y);
 

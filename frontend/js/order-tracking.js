@@ -5,6 +5,7 @@ import {
   cloneTemplate,
   formatCurrency,
   formatDateTime,
+  formatPickupSlot,
   formatTime,
   getOrderStatusMeta,
   getPaymentStatusMeta,
@@ -119,9 +120,11 @@ async function initOrderTrackingPage() {
     const heroBanner = document.getElementById("tracking-hero-banner");
     heroBanner.classList.toggle("tracking-hero-banner--teacher", isDelivery);
 
-    document.getElementById("tracking-token").textContent = order.token_number || "—";
+    document.getElementById("tracking-token").textContent = order.token_number || "\u2014";
     document.getElementById("tracking-role-subline").textContent = isDelivery
       ? `Faculty Delivery \u2022 ${order.delivery_location || "Campus"}`
+      : order.pickup_slot
+      ? `Student Counter Pickup \u2022 ${formatPickupSlot(order.pickup_slot)}`
       : "Student Counter Pickup";
 
     const timerBox = document.getElementById("tracking-timer-box");
@@ -273,11 +276,19 @@ async function initOrderTrackingPage() {
     payBadge.textContent = `${order.payment_method} (${payMeta.label})`;
 
     const locRow = document.getElementById("tracking-delivery-loc-row");
+    const slotRow = document.getElementById("tracking-pickup-slot-row");
+    const slotValEl = document.getElementById("tracking-pickup-slot");
     if (isDelivery && order.delivery_location) {
       locRow.hidden = false;
       document.getElementById("tracking-delivery-loc").textContent = order.delivery_location;
+      if (slotRow) slotRow.hidden = true;
+    } else if (!isDelivery && order.pickup_slot && slotRow && slotValEl) {
+      locRow.hidden = true;
+      slotValEl.textContent = formatPickupSlot(order.pickup_slot);
+      slotRow.hidden = false;
     } else {
       locRow.hidden = true;
+      if (slotRow) slotRow.hidden = true;
     }
 
     const itemsWrap = document.getElementById("tracking-items-list");

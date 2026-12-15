@@ -5,8 +5,10 @@ import {
   confirmAction,
   formatCurrency,
   formatDateTime,
+  formatPickupSlot,
   getOrderStatusMeta,
   getPaymentStatusMeta,
+  populatePickupSlotSelect,
   showToast,
 } from "./utils.js";
 
@@ -37,7 +39,24 @@ async function initAdminOrdersPage() {
   const typeFilter = document.getElementById("orders-type-filter");
   const statusFilter = document.getElementById("orders-status-filter");
   const paymentFilter = document.getElementById("orders-payment-filter");
+  const slotFilter = document.getElementById("orders-slot-filter");
+  const sortFilter = document.getElementById("orders-sort-filter");
   const dateFilter = document.getElementById("orders-date-filter");
+
+  if (slotFilter) {
+    populatePickupSlotSelect(slotFilter, "All Time Slots (6 AM \u2013 8 PM)", "all");
+  }
+
+  const initialParams = new URLSearchParams(window.location.search);
+  const paramType = initialParams.get("type");
+  const paramSlot = initialParams.get("slot");
+  if (typeFilter && (paramType === "PICKUP" || paramType === "DELIVERY")) {
+    typeFilter.value = paramType;
+  }
+  if (slotFilter && paramSlot) {
+    slotFilter.value = paramSlot;
+    if (sortFilter) sortFilter.value = "schedule";
+  }
 
   let orders = [];
   let auditLogs = [];
@@ -112,6 +131,8 @@ async function initAdminOrdersPage() {
     const typeVal = typeFilter?.value || "all";
     const statusVal = statusFilter?.value || "active";
     const payVal = paymentFilter?.value || "all";
+    const slotVal = slotFilter?.value || "all";
+    const sortVal = sortFilter?.value || "latest";
     const dateVal = dateFilter?.value || "all";
     const now = Date.now();
     const startOfToday = new Date();
@@ -122,6 +143,7 @@ async function initAdminOrdersPage() {
       if (statusVal === "active" && !ACTIVE_STATUSES.has(o.order_status)) return false;
       if (statusVal !== "all" && statusVal !== "active" && o.order_status !== statusVal) return false;
       if (payVal !== "all" && o.payment_status !== payVal) return false;
+      if (slotVal !== "all" && o.pickup_slot !== slotVal) return false;
       if (dateVal !== "all") {
         const ts = new Date(o.placed_at || o.created_at).getTime();
         if (dateVal === "today" && ts < startOfToday.getTime()) return false;
@@ -130,13 +152,23 @@ async function initAdminOrdersPage() {
 
       if (q) {
         const cust = o.profiles || {};
+        const slotText = o.pickup_slot ? `${o.pickup_slot} ${formatPickupSlot(o.pickup_slot)}` : "";
         const hay = `${o.token_number || ""} ${o.id} ${cust.full_name || ""} ${cust.roll_number || ""} ${
           cust.teacher_id || ""
-        } ${o.delivery_location || ""}`.toLowerCase();
+        } ${o.delivery_location || ""} ${slotText}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+
+    if (sortVal === "schedule") {
+      filtered.sort((a, b) => {
+        const sa = a.pickup_slot || "99:99";
+        const sb = b.pickup_slot || "99:99";
+        if (sa !== sb) return sa.localeCompare(sb);
+        return new Date(a.placed_at || a.created_at) - new Date(b.placed_at || b.created_at);
+      });
+    }
 
     if (filtered.length === 0) {
       ordersListEl.replaceChildren();
@@ -174,9 +206,21 @@ async function initAdminOrdersPage() {
       card.querySelector("[data-slot='customer-phone']").textContent = cust.phone || "N/A";
 
       const locEl = card.querySelector("[data-slot='delivery-loc']");
+      const pickupSlotEl = card.querySelector("[data-slot='pickup-slot']");
+      const headerSlotEl = card.querySelector("[data-slot='header-slot']");
       if (isDelivery && order.delivery_location) {
         locEl.textContent = `Deliver to: ${order.delivery_location}`;
         locEl.hidden = false;
+      } else if (!isDelivery && order.pickup_slot) {
+        const formattedSlot = formatPickupSlot(order.pickup_slot);
+        if (pickupSlotEl) {
+          pickupSlotEl.textContent = `Pickup Schedule: ${formattedSlot}`;
+          pickupSlotEl.hidden = false;
+        }
+        if (headerSlotEl) {
+          headerSlotEl.textContent = `Slot: ${formattedSlot}`;
+          headerSlotEl.hidden = false;
+        }
       }
 
       card.querySelector("[data-slot='items-list']").textContent = (order.order_items || [])
@@ -355,6 +399,8 @@ async function initAdminOrdersPage() {
   typeFilter?.addEventListener("change", renderOrders);
   statusFilter?.addEventListener("change", renderOrders);
   paymentFilter?.addEventListener("change", renderOrders);
+  slotFilter?.addEventListener("change", renderOrders);
+  sortFilter?.addEventListener("change", renderOrders);
   dateFilter?.addEventListener("change", renderOrders);
 }
 

@@ -149,6 +149,15 @@
   flex: 1;
 }
 
+.admin-toolbar-filters > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.admin-toolbar-filters .select {
+  max-width: 100%;
+}
+
 .admin-search-field {
   flex: 1 1 230px;
   min-width: 0;
@@ -293,6 +302,149 @@
   font-weight: 700;
   color: var(--turmeric-gold);
   font-variant-numeric: tabular-nums;
+}
+
+.order-schedule-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--turmeric-gold);
+  border: 1.5px solid var(--border-ink);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-schedule-pill {
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--parchment-mid);
+  border: 1.5px solid var(--border-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+}
+
+/* Admin Dashboard Pickup Prep Schedule (6 AM - 8 PM) */
+.schedule-prep-card {
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.schedule-prep-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1.5px solid var(--border-ink);
+}
+
+.schedule-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: var(--space-4);
+}
+
+.schedule-slot-card {
+  padding: var(--space-3);
+  background-color: var(--parchment-mid);
+  border: 1.5px solid var(--border-ink);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.schedule-slot-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+  background-color: var(--espresso-dark);
+  border: 1.5px solid var(--border-ink);
+  color: var(--parchment-light);
+}
+
+.schedule-slot-time {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--turmeric-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.schedule-slot-count {
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background-color: var(--turmeric-gold);
+  color: var(--ink-espresso);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.schedule-slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 2px;
+}
+
+.schedule-slot-prep-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.schedule-slot-dishes {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-espresso);
+  line-height: 1.4;
+}
+
+.schedule-slot-tokens {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.schedule-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1.5px solid rgba(29, 28, 21, 0.2);
+}
+
+.schedule-prep-empty {
+  padding: var(--space-5);
+  border-radius: var(--radius-xs);
+  border: 1.5px dashed var(--border-ink);
+  background-color: var(--parchment-mid);
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
 }
 
 .order-card-body {
@@ -657,6 +809,10 @@
     display: grid;
     grid-template-columns: 1fr;
     width: 100%;
+  }
+
+  .schedule-prep-card {
+    padding: var(--space-4);
   }
 
   .order-card-head,
