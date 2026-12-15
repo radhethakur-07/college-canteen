@@ -198,3 +198,13 @@ node scripts/verify-static.mjs
 node tests/backend-smoke-test.mjs
 node tests/e2e-browser-tests.mjs
 ```
+
+---
+
+## 11. Android Application & GitHub Releases Download
+
+CampusBite is also packaged as an Android application (`com.radhethakur.campusbite`) wrapping the live Vercel deployment with Razorpay/UPI support, PDF receipt downloads, file uploads, pull-to-refresh, and offline recovery.
+
+- **Download Latest Android APK:** [GitHub Releases (Latest)](https://github.com/radhethakur-07/college-canteen/releases/latest)
+- **All Releases & Checksums:** [All CampusBite Releases](https://github.com/radhethakur-07/college-canteen/releases)
+- **Setup, Keystore Signing & Release Guide:** See [ANDROID_RELEASE.md](ANDROID_RELEASE.md) for local debug builds, release keystore setup, required GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`), and semantic release tag commands (`v1.0.0`, `v1.0.1`, etc.).

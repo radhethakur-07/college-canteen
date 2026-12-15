@@ -1,0 +1,119 @@
+plugins {
+    id 'com.android.application'
+}
+
+def rawTag = (project.findProperty("RELEASE_TAG") ?: System.getenv("GITHUB_REF_NAME") ?: "").toString().trim()
+def explicitVersionName = (project.findProperty("APP_VERSION_NAME") ?: System.getenv("APP_VERSION_NAME") ?: "").toString().trim()
+def explicitVersionCode = (project.findProperty("APP_VERSION_CODE") ?: System.getenv("APP_VERSION_CODE") ?: "").toString().trim()
+
+def resolvedVersionName = explicitVersionName ?: (rawTag.startsWith("v") ? rawTag.substring(1) : rawTag)
+if (!resolvedVersionName) {
+    resolvedVersionName = "1.0.0"
+}
+
+def computeVersionCode = { String ver ->
+    def matcher = (ver =~ /^(\d+)\.(\d+)\.(\d+)/)
+    if (matcher.find()) {
+        int major = Integer.parseInt(matcher.group(1))
+        int minor = Integer.parseInt(matcher.group(2))
+        int patch = Integer.parseInt(matcher.group(3))
+        return (major * 1000000) + (minor * 1000) + patch
+    }
+    return 1000000
+}
+
+int resolvedVersionCode = explicitVersionCode.isInteger() ? Integer.parseInt(explicitVersionCode) : computeVersionCode(resolvedVersionName)
+if (resolvedVersionCode < 1) {
+    throw new GradleException("Invalid Android versionCode: ${resolvedVersionCode}")
+}
+
+def resolvedAppUrl = (project.findProperty("APP_URL") ?: System.getenv("CAMPUSBITE_APP_URL") ?: "https://college-canteen-frontend-beta.vercel.app").toString().trim()
+
+def ksPath = (project.findProperty("ANDROID_KEYSTORE_PATH") ?: System.getenv("ANDROID_KEYSTORE_PATH") ?: "").toString().trim()
+def ksPassword = (project.findProperty("ANDROID_KEYSTORE_PASSWORD") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: "").toString()
+def ksAlias = (project.findProperty("ANDROID_KEY_ALIAS") ?: System.getenv("ANDROID_KEY_ALIAS") ?: "").toString().trim()
+def ksKeyPassword = (project.findProperty("ANDROID_KEY_PASSWORD") ?: System.getenv("ANDROID_KEY_PASSWORD") ?: "").toString()
+def hasReleaseSigning = ksPath && ksPassword && ksAlias && ksKeyPassword && file(ksPath).exists()
+
+android {
+    namespace 'com.radhethakur.campusbite'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.radhethakur.campusbite'
+        minSdk 24
+        targetSdk 35
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
+
+        buildConfigField 'String', 'APP_URL', "\"${resolvedAppUrl}\""
+        resValue 'string', 'app_name', 'CampusBite'
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseSigning) {
+                storeFile file(ksPath)
+                storePassword ksPassword
+                keyAlias ksAlias
+                keyPassword ksKeyPassword
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            applicationIdSuffix ''
+            debuggable true
+            minifyEnabled false
+        }
+        release {
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources {
+            excludes += ['/META-INF/{AL2.0,LGPL2.1}']
+        }
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    boolean buildingRelease = graph.allTasks.any { task ->
+        task.project.name == 'app' && (task.name.contains('Release'))
+    }
+    if (buildingRelease && !hasReleaseSigning) {
+        throw new GradleException(
+            'Release signing credentials missing! Unsigned release APKs are blocked. ' +
+            'Provide ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD.'
+        )
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.core:core-splashscreen:1.0.1'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'com.google.android.material:material:1.12.0'
+}

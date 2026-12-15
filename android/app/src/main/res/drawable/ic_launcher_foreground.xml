@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Centered Safe-Zone Parchment Badge (28..80 inside 108dp) -->
+    <path
+        android:fillColor="#FFF9EE"
+        android:strokeColor="#1D1C15"
+        android:strokeWidth="2.5"
+        android:pathData="M32,28 L76,28 Q80,28 80,32 L80,76 Q80,80 76,80 L32,80 Q28,80 28,76 L28,32 Q28,28 32,28 Z" />
+    <!-- Turmeric Gold Cloche Knob -->
+    <path
+        android:fillColor="#FFA93B"
+        android:strokeColor="#1D1C15"
+        android:strokeWidth="2"
+        android:pathData="M51,37 L57,37 Q58,37 58,38 L58,42 Q58,43 57,43 L51,43 Q50,43 50,42 L50,38 Q50,37 51,37 Z" />
+    <!-- Saffron Chili Cloche Dome -->
+    <path
+        android:fillColor="#A52502"
+        android:strokeColor="#1D1C15"
+        android:strokeWidth="2.5"
+        android:strokeLineJoin="round"
+        android:pathData="M38,63 C38,53.059 45.163,45 54,45 C62.837,45 70,53.059 70,63 Z" />
+    <!-- Warm Highlight Arc inside Dome -->
+    <path
+        android:strokeColor="#FFA93B"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="square"
+        android:pathData="M45,58 C46.5,53.2 50.4,50.5 54,50.5" />
+    <!-- Deep Ink Service Tray -->
+    <path
+        android:fillColor="#1D1C15"
+        android:pathData="M36,63 L72,63 Q73,63 73,64 L73,68 Q73,69 72,69 L36,69 Q35,69 35,68 L35,64 Q35,63 36,63 Z" />
+    <!-- Saffron Bright Accent Rule -->
+    <path
+        android:fillColor="#C83E1B"
+        android:pathData="M39,71h30v3h-30z" />
+</vector>

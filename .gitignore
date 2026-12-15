@@ -6,3 +6,18 @@ shots/
 .taste-skill/
 .impeccable/
 tests/artifacts/
+
+# Android build artifacts & signing secrets (never commit keystores)
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/.idea/
+android/*.iml
+*.jks
+*.keystore
+*.bks
+*.apk
+*.aab
+*.sha256

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="parchment_light">#FFF9EE</color>
+    <color name="parchment_mid">#F3EDE2</color>
+    <color name="parchment_deep">#EDE8DD</color>
+    <color name="espresso_dark">#333029</color>
+    <color name="ink_espresso">#1D1C15</color>
+    <color name="ink_secondary">#5D594B</color>
+    <color name="saffron_chili">#A52502</color>
+    <color name="saffron_bright">#C83E1B</color>
+    <color name="turmeric_gold">#FFA93B</color>
+</resources>

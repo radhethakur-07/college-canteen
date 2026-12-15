@@ -1,0 +1,180 @@
+name: Android Release APK & GitHub Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Semantic version tag (e.g., v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-sign-release:
+    name: Build, Sign & Publish Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Validate & Resolve Semantic Version
+        id: version
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag_name }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$REF_NAME"
+          fi
+
+          if [[ ! "$TAG" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid semantic version tag '$TAG'. Expected format like v1.0.0, v1.0.1, v1.1.0, or v2.0.0."
+            exit 1
+          fi
+
+          MAJOR="${BASH_REMATCH[1]}"
+          MINOR="${BASH_REMATCH[2]}"
+          PATCH="${BASH_REMATCH[3]}"
+          VERSION_NAME="${TAG#v}"
+          VERSION_CODE=$(( (10#$MAJOR * 1000000) + (10#$MINOR * 1000) + 10#$PATCH ))
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Resolved release: tag=$TAG, versionName=$VERSION_NAME, versionCode=$VERSION_CODE"
+
+      - name: Verify Web Repository Integrity
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run Static Project Checks
+        run: node scripts/verify-static.mjs
+
+      - name: Verify Required Signing Secrets
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::error::Missing Android signing secrets. Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in GitHub Repository Secrets. Refusing to publish an unsigned release APK."
+            exit 1
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Release Keystore Securely
+        shell: bash
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          KS_FILE="$RUNNER_TEMP/campusbite-release.jks"
+          printf '%s' "$KS_B64" | tr -d '\r\n' | base64 --decode > "$KS_FILE"
+          test -s "$KS_FILE"
+          echo "ANDROID_KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+
+      - name: Build Signed Release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APP_VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          APP_VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleRelease \
+            -PRELEASE_TAG="$RELEASE_TAG" \
+            -PAPP_VERSION_NAME="$APP_VERSION_NAME" \
+            -PAPP_VERSION_CODE="$APP_VERSION_CODE"
+
+      - name: Verify Signature & Generate SHA-256 Checksum
+        id: package
+        shell: bash
+        env:
+          VERSION_NAME: ${{ steps.version.outputs.version_name }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          RAW_APK="android/app/build/outputs/apk/release/app-release.apk"
+          if [ ! -f "$RAW_APK" ]; then
+            echo "::error::Signed APK not found at $RAW_APK"
+            exit 1
+          fi
+
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          echo "Verifying APK signature with $BUILD_TOOLS_DIR/apksigner..."
+          "$BUILD_TOOLS_DIR/apksigner" verify --verbose --print-certs "$RAW_APK"
+
+          echo "Inspecting APK package metadata..."
+          "$BUILD_TOOLS_DIR/aapt2" dump badging "$RAW_APK" | head -n 5
+
+          mkdir -p "$RUNNER_TEMP/release-assets"
+          ASSET_APK="$RUNNER_TEMP/release-assets/CampusBite-v${VERSION_NAME}.apk"
+          ASSET_SHA="$RUNNER_TEMP/release-assets/CampusBite-v${VERSION_NAME}.apk.sha256"
+
+          cp "$RAW_APK" "$ASSET_APK"
+          (cd "$RUNNER_TEMP/release-assets" && sha256sum "CampusBite-v${VERSION_NAME}.apk" > "CampusBite-v${VERSION_NAME}.apk.sha256")
+
+          SHA256_VALUE=$(awk '{print $1}' "$ASSET_SHA")
+          echo "apk_path=$ASSET_APK" >> "$GITHUB_OUTPUT"
+          echo "sha_path=$ASSET_SHA" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256_VALUE" >> "$GITHUB_OUTPUT"
+
+          cat <<EOF > "$RUNNER_TEMP/release-notes.md"
+          ## CampusBite Android App — v${VERSION_NAME}
+
+          Official signed Android release wrapping the live **CampusBite College Canteen** web platform (\`https://college-canteen-frontend-beta.vercel.app\`).
+
+          ### Build & Verification Details
+          - **Package ID:** \`com.radhethakur.campusbite\`
+          - **Version Name:** \`${VERSION_NAME}\`
+          - **Version Code:** \`${VERSION_CODE}\`
+          - **APK File:** \`CampusBite-v${VERSION_NAME}.apk\`
+          - **SHA-256:** \`${SHA256_VALUE}\`
+
+          ### Installation & Upgrades
+          1. Download **\`CampusBite-v${VERSION_NAME}.apk\`** below on your Android phone (Android 7.0+).
+          2. Allow **Install unknown apps** for your browser or file manager if prompted.
+          3. Tap the APK to install. Existing installations from prior CampusBite releases upgrade seamlessly without losing your signed session.
+
+          ---
+          EOF
+
+      - name: Cleanup Keystore from Runner
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/campusbite-release.jks"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: CampusBite v${{ steps.version.outputs.version_name }} (Android APK)
+          body_path: ${{ runner.temp }}/release-notes.md
+          generate_release_notes: true
+          draft: false
+          prerelease: ${{ contains(steps.version.outputs.version_name, '-') }}
+          files: |
+            ${{ steps.package.outputs.apk_path }}
+            ${{ steps.package.outputs.sha_path }}

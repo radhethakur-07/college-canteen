@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CampusBite</string>
+    <string name="loading_title">CampusBite</string>
+    <string name="loading_subtitle">Saffron Kitchen Counter &amp; Pre-Order Ledger</string>
+    <string name="loading_hint">Connecting to campus canteen…</string>
+    <string name="offline_badge">CONNECTION INTERRUPTED</string>
+    <string name="offline_title">You appear to be offline</string>
+    <string name="offline_message">Please check your Wi-Fi or mobile data connection to browse the menu, place orders, or verify Razorpay payments.</string>
+    <string name="retry_connection">Retry Connection</string>
+    <string name="open_network_settings">Network Settings</string>
+    <string name="press_back_again_exit">Press back again to exit CampusBite</string>
+    <string name="chooser_upload_file">Select Image or File</string>
+    <string name="chooser_open_pdf">Open PDF Receipt</string>
+    <string name="pdf_saved_open">Receipt saved to Downloads. Opening PDF…</string>
+    <string name="pdf_saved_downloads">Receipt saved to Downloads: %1$s</string>
+    <string name="pdf_save_failed">Could not save PDF receipt. Please try again.</string>
+    <string name="upi_no_app">No UPI or browser app installed to handle this request.</string>
+    <string name="popup_title">Secure Checkout Verification</string>
+    <string name="popup_close">Close</string>
+</resources>
